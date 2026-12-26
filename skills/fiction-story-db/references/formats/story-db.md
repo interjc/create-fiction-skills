@@ -35,4 +35,4 @@
 
 与来源 schema 的差异：伏笔 ID 改为字符串 `F001`（来源是自增整数，无法在 Markdown 里引用）；`character_meta` 并入 `characters`；去掉 `source_registry.domain`（由 `key` 承担）；新增 `subplot_steps`、`relationship_changes`、`timeline_anchors`、`chapters` 和短剧两表；出场类型去掉 `indirect`（并入 `mentioned`）。
 
-`drama/{series}/visual/`、`storyboards/`、`prompts/` 不进索引：这些文件按集读取，量小，直接读 Markdown；`status.mjs` 负责汇总进度。
+`drama/{series}/visual/`、`storyboards/`、`prompts/`、`production/` 不进索引：这些文件按集读取，量小，直接读 Markdown；`status.mjs` 负责汇总进度。

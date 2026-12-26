@@ -81,7 +81,9 @@ UTF-8 JSON。加载规则：与下方默认值深合并（对象递归合并，�
 | `prompts.video.max_chars` | int\|null | `1500` | prompt-check | 视频提示词长度提示线（suggest）；`null` 不查 |
 | `prompts.dialogue_check` | bool | `true` | prompt-check | 视频提示词必须原样包含该段的台词；后期配音的项目设为 `false` |
 | `prompts.dialects` | {id: {max_chars?, max_seconds?, max_refs?, forbid?, confirmed_at?}} | `{}` | prompt-check | 各方言的机检参数，见 §9.8 |
-| `workflow.target` | "novel"\|"script"\|"storyboard"\|"prompts"\|null | `null` | workflow、status | 作者选的流水线终点；`null` 表示还没问过 |
+| `production.fps` | int | `24` | production-check、video | 成片帧率；制作单的 `帧率` 可按集覆盖 |
+| `production.size` | string | `"1080x1920"` | production-check、video | 成片尺寸，`^\d+x\d+$`，宽高都为偶数；制作单的 `尺寸` 可按集覆盖 |
+| `workflow.target` | "novel"\|"script"\|"storyboard"\|"prompts"\|"video"\|null | `null` | workflow、status | 作者选的流水线终点；`null` 表示还没问过 |
 
 `publish.*` 全部默认 `null`，含义是“首次使用时询问作者，确认后写回 config 并填 `confirmed_at`”。skill 不得自带任何个人发布参数作默认值。
 

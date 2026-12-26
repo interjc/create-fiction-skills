@@ -30,6 +30,7 @@ The director (L1) maintains this file. Each card under `tasks/` has exactly one 
 | [T11](tasks/T11.md) | 难题咨询：按题材开场 / 集末状态列 | consult | Fable 5.2 | done → D-11 (1e9d7c7) |
 | T12 | 按 T11 结论落地（a 脚本 / b 正文 / c 短剧正文 / d 示例书） | designed+direct | director; in-house writers | committed (07f1bd3 + this commit) |
 | T13 | README 致谢补本轮借鉴项 | direct | director | committed (this commit) |
+| [T14](tasks/T14.md) | 成片阶段：`fiction-video`、制作单、时间表、渲染与合成模板、README 独立章节 | designed+outsource | director; Opus 5.6 implements, GPT Sol reviews | done (this commit) |
 
 ## Files
 

@@ -1,0 +1,5 @@
+{
+  "default": { "saturation": 0.9, "contrast": 1.06, "bloom": 0.1, "lift": 0.012 },
+  "SH010": { "exposure": 0.0 },
+  "SH022": { "allow": ["black", "freeze"] }
+}

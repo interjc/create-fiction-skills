@@ -86,6 +86,9 @@ const setups = {
     base: 'demo',
     ops: [{ replace: [`${series}/storyboards/ep002.md`, '江澜：不介意我看看背号吧？', '江澜：不介意我翻过来看看背号吧？'] }],
   },
+  'fiction-video/1': { base: 'demo', ops: [] },
+  'fiction-video/2': { base: 'demo', ops: [] },
+  'fiction-video/3': { base: 'demo', ops: [] },
 };
 
 function fail(message) {

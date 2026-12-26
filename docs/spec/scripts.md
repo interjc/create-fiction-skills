@@ -521,6 +521,7 @@ process.exitCode = await main(process.argv.slice(2));
     "drama":      { "title": "短剧剧本",           "sections": ["6.1", "9.0", "9.1", "9.2", "9.3"] },
     "storyboard": { "title": "视觉资产与分镜",     "sections": ["6.1", "9.4", "9.5", "9.6", "9.9"] },
     "prompts":    { "title": "提示词文件与方言",   "sections": ["6.1", "9.7", "9.8"] },
+    "production": { "title": "制作单与素材台账",   "sections": ["6.1", "9.10", "9.11"] },
     "story-db":   { "title": "story-db 映射",      "sections": ["10"] } },
   "skills": {
     "fiction-init":           ["project", "bible", "chapter", "config"],
@@ -533,6 +534,7 @@ process.exitCode = await main(process.argv.slice(2));
     "fiction-short-drama":    ["project", "bible", "drama", "config"],
     "fiction-storyboard":     ["project", "drama", "storyboard", "config"],
     "fiction-visual-prompts": ["project", "drama", "storyboard", "prompts", "config"],
+    "fiction-video":          ["project", "storyboard", "prompts", "production", "config"],
     "fiction-story-db":       ["project", "bible", "chapter", "drama", "story-db"],
     "fiction-publish":        ["project", "chapter", "config"] } }
 ```
@@ -625,6 +627,7 @@ node tools/validate.mjs [--only c1,c2] [--root DIR] [--json]
 | drama-check（新增规则） | 拍不出的动作模式、连续对白行数、OS / VO 计数与位置 | 命中是否真有问题 | — |
 | storyboard-check | 结构、词表、引用存在、时长、台词逐字对应、`依据` 引文、揭示集拦截、连戏变体一致 | 画面是否泄底、动作是否真被表现、镜头语言与节奏 | 重头戏拍法、视觉定调 |
 | prompt-check | 块结构、引用、文件存在、无内部编号与脱敏词、台词包含、锁定词、长度与方言参数比较 | 锁定词提示的取舍、提示词是否写得让模型做得出来 | 方言参数是否仍与官方一致、是否付费生成、成片验收 |
+| production-check | 制作单结构、每镜恰好一个负责块、引用与文件存在、帧区间换算、台账必填项 | 做法是否合适、图层拆分是否合理 | 许可是否真的可用、是否开渲、成片验收 |
 | status | 阶段与进度汇总 | 下一步建议 | 流水线终点 |
 
 ## 11. `storyboard-check.mjs`：视觉资产与分镜检查
@@ -799,7 +802,7 @@ node scripts/status.mjs [--root DIR] [--json]
 
 读：目录结构、各章定稿（仅判断存在）、`drama/*/series.md`、各集剧本 / 分镜的 `状态`、提示词文件的块状态、config `workflow.target`、`frozen.ranges`。只汇总，不做任何检查；解析失败的文件记进 `warnings`，不影响退出码。
 
-阶段按顺序定义，书的 `stage` 取满足条件的最后一个；每部短剧的 `stage` 只在后三个里取，一集都没有时为 `null`：
+阶段按顺序定义，书的 `stage` 取满足条件的最后一个；每部短剧的 `stage` 只在 `script` 及之后的阶段里取，一集都没有时为 `null`：
 
 | 阶段 | 条件 |
 |---|---|
@@ -809,6 +812,7 @@ node scripts/status.mjs [--root DIR] [--json]
 | `script` | 至少一部短剧有 `episodes/ep*.md` |
 | `storyboard` | 至少一部短剧有 `storyboards/ep*.md` |
 | `prompts` | 至少一部短剧有 `prompts/ep*-image.md` 或 `ep*-video.md` |
+| `video` | 至少一部短剧有 `production/ep*.md` |
 
 ```json
 { "tool": "status", "spec_version": 1, "root": "/abs/book", "ok": true,
@@ -818,12 +822,64 @@ node scripts/status.mjs [--root DIR] [--json]
                 "assets": true, "refs": { "total": 1, "done": 1 },
                 "episodes": [ { "episode": 3, "script": "draft", "storyboard": "draft",
                                 "image": { "blocks": 1, "approved": 0, "done": 0 },
-                                "video": { "blocks": 1, "approved": 0, "done": 0 } } ] } ],
+                                "video": { "blocks": 1, "approved": 0, "done": 0 },
+                                "production": null } ] } ],
   "warnings": [] }
 ```
 
-`script` / `storyboard` 的值为 `draft` / `revised` / `final`（剧本的初稿 / 修改 / 定稿同样映射），没有对应文件时为 `null`；`image` / `video` 没有文件时为 `null`，块数不含已作废的；`chapters` 为有定稿的章数；`frozen` 为其中的冻结章数；`title`、`total` 取自 `series.md`，缺失为 `null`。`episodes` 按集号升序，包含有剧本、分镜或提示词文件的每一集。
+`script` / `storyboard` 的值为 `draft` / `revised` / `final`（剧本的初稿 / 修改 / 定稿同样映射），没有对应文件时为 `null`；`image` / `video` / `production` 没有文件时为 `null`，块数不含已作废的；`chapters` 为有定稿的章数；`frozen` 为其中的冻结章数；`title`、`total` 取自 `series.md`，缺失为 `null`。`episodes` 按集号升序，包含有剧本、分镜、提示词或制作单文件的每一集。
 
-人读输出：第一行 `阶段：prompts（目标：未设定）`，随后小说一行摘要，每部短剧一张表 `集 | 剧本 | 分镜 | 图片提示词 | 视频提示词`。
+人读输出：第一行 `阶段：prompts（目标：未设定）`，随后小说一行摘要，每部短剧一张表 `集 | 剧本 | 分镜 | 图片提示词 | 视频提示词 | 制作单`。
 退出码：能定位书根即 0；否则 2。
 保证：按文件存在与状态字段的机械汇总。不保证：某一阶段的内容是否合格（各阶段自己的检查脚本负责）；下一步该做什么（`fiction-workflow` 结合 `target` 与作者意图判断）。
+
+## 14. `production-check.mjs`：制作单检查与时间表
+
+```
+node scripts/production-check.mjs <series> [--ep N|N-M] [--fail-on block|suggest] [--root DIR] [--json]
+node scripts/production-check.mjs <series> --ep N --timeline [--root DIR]
+```
+
+读：`drama/<series>/storyboards/ep*.md`、`production/ep*.md`、`production/sources.md`、`prompts/ep*-video.md`、`visual/assets.md`（只取 `画幅`）、config `production.*`、`visual.aspect_ratio`。选中的集没有制作单时提示并跳过，退出码照常；台账规则始终全量计算。
+
+“覆盖类”规则在该集制作单 `状态` 为定稿时是 block，否则是 suggest（记作 `cover`）。
+
+| 规则 | 级别 | 判定 |
+|---|---|---|
+| `pd-title` | block | 第 1 行不符合 SB §9.10，或集号 ≠ 文件名 |
+| `pd-storyboard` | block | 没有同号分镜，或分镜无法解析出镜头 |
+| `pd-meta` | block | `状态` 不在词表内；`帧率` 不是正整数；`尺寸` 格式不对或宽高不是偶数 |
+| `pd-heading` | block | 二级标题不符合块标题正则；出现三级标题；块内出现字段行、空行、注释以外的行 |
+| `pd-id` | block | 块标题的段号 / 镜号在分镜里不存在；未作废的块重复 |
+| `pd-route` | block | 缺 `做法` 或不在词表内 |
+| `pd-layers` | block | 做法为混合而 `图层` 缺失、少于两项、某项不是 `层名=做法`、层名不符合 SB §9.10 的文件名规则或重复、层的做法是混合 / 词表外；做法不是混合却写了 `图层` |
+| `pd-frames` | block | 按该集帧率换算后，某一镜不足 1 帧 |
+| `pd-cover` | cover | 某一镜没有负责它的块 |
+| `pd-idle` | suggest | `SEG` 块名下所有镜头都另有 `SH` 块，它不负责任何镜头 |
+| `pd-status` | block | `状态` 不在块状态词表内 |
+| `pd-file` | block | 状态为已出而 `文件` 缺失、不存在，或路径越出 `drama/<series>/` |
+| `pd-done` | cover | 有未作废的块状态不是已出 |
+| `pd-prompt` | suggest | 做法为生成、或混合里有生成层，而 `prompts/ep{NNN}-video.md` 里没有该段未作废的块 |
+| `pd-size` | suggest | `尺寸` 的宽高比与本剧画幅不一致（化简后比较） |
+| `pd-material` | block | `素材` 里的号在 `sources.md` 不存在 |
+| `mat-heading` | block | 台账块标题不符合 SB §9.11 或重复 |
+| `mat-field` | block | 缺 `类型`、`来源` 或 `许可` |
+| `mat-license` | suggest | `许可` 为 `待核` |
+| `mat-credit` | suggest | `许可` 以 `CC BY` 开头（不分大小写）而 `署名` 为空 |
+| `mat-file` | suggest | 写了 `文件` 而文件不存在 |
+
+`--timeline`：必须配单集 `--ep N`，不能与 `--json` 同用，该集没有制作单时以 2 退出；该集有任何结构类 block（`pd-title`、`pd-storyboard`、`pd-meta`、`pd-heading`、`pd-id`、`pd-route`、`pd-layers`、`pd-status`、`pd-frames`）时不输出时间表，按普通检查报告并以 1 退出。否则只向标准输出写 JSON（不受 `pd-cover`、`pd-file`、`pd-done` 影响，没有负责块的镜头 `route` 为 `null`）：
+
+```json
+{ "tool": "production-check", "spec_version": 1, "series": "stopped-clock", "episode": 1,
+  "fps": 24, "width": 1080, "height": 1920, "frames": 1824,
+  "shots": [ { "id": "SH010", "segment": "SEG03", "from": 696, "to": 768, "frames": 72,
+               "route": "hybrid", "layers": [ { "name": "背景", "route": "gen" }, { "name": "座钟", "route": "code" } ],
+               "status": "draft", "file": null, "offset": 0,
+               "picture": "…", "lines": [ { "speaker": "葛婶", "text": "…" } ], "sound": null } ] }
+```
+
+`file` 相对 `drama/<series>/`，只在状态为已出且文件存在时非空；`offset` 是该镜在 `file` 里的起始帧；`picture`、`lines`、`sound` 取自分镜，供占位画面、字幕和音效使用。`layers` 在做法不是混合时为 `[]`。
+
+人读输出：每集一行摘要（镜数、总秒数与帧数、各做法的镜数、已出镜数），随后按级别列出问题。退出码与其他检查脚本相同。
+保证：上表各项与帧区间换算。不保证：成片段的真实时长、尺寸与帧率（由合成工具核对）、许可是否成立、画面好不好。

@@ -4,7 +4,7 @@
   {"query": "我只想写小说，短剧先不做了，把项目终点设成只写网文", "should_trigger": true},
   {"query": "帮我看看整体进度，三集短剧各自卡在剧本、分镜还是提示词阶段", "should_trigger": true},
   {"query": "第3集剧本我改过了，它后面的分镜和提示词要按什么顺序重做", "should_trigger": true},
-  {"query": "想把项目终点从分集剧本扩到分镜，接下来交给谁、先做哪几集", "should_trigger": true},
+  {"query": "想把项目终点从提示词扩到成片，接下来交给谁、先做哪几集", "should_trigger": true},
   {"query": "我想写一本网文然后做成视频，全流程怎么走，每一步用哪个工具", "should_trigger": true},
   {"query": "不写网文，能直接做原创短剧吗？从哪一步开始", "should_trigger": true},
   {"query": "好久没打开这个项目了，帮我盘一下各阶段状态和还没跑的检查", "should_trigger": true},
@@ -16,5 +16,5 @@
   {"query": "第4章写完了，帮我审一下", "should_trigger": false},
   {"query": "现在写到第18章，哪些伏笔逾期了", "should_trigger": false},
   {"query": "第二卷31到60章的卷纲帮我排", "should_trigger": false},
-  {"query": "把审好的第4章发布到番茄", "should_trigger": false}
+  {"query": "用 Blender 把第1集座钟那一镜渲出来", "should_trigger": false}
 ]

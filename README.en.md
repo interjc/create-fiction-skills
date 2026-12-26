@@ -1,6 +1,6 @@
 # create-fiction-skills
 
-A source-available suite of Agent Skills (MIT with Commons Clause: free to use, including for commercial writing, but not for sale) for writing **Chinese** web novels and vertical short dramas: **web novel → episodic script → storyboard → image / video prompts**. It includes 12 pipeline-split skills; any stage can serve as the stopping point—writing only the web novel is a complete workflow on its own.
+A source-available suite of Agent Skills (MIT with Commons Clause: free to use, including for commercial writing, but not for sale) for writing **Chinese** web novels and vertical short dramas: **web novel → episodic script → storyboard → image / video prompts → finished video**. It includes 13 pipeline-split skills; any stage can serve as the stopping point—writing only the web novel is a complete workflow on its own.
 
 The method is generalized from the actual production workflow of a serialized web novel of 600+ chapters. The author leads, while AI handles research, drafting, review, and bookkeeping.
 
@@ -14,15 +14,16 @@ The method is generalized from the actual production workflow of a serialized we
 - **Works with existing manuscripts**: `fiction-init` can import existing drafts and reverse-extract a story bible, not just start books from scratch.
 - **Reproducible eval fixtures**: `evals/fixtures/` includes a chapter seeded with lore contradictions, timeline mismatches, and AI-isms, paired with an answer key for regression testing review skills.
 - **Honest check labeling**: Every skill labels checks as `[脚本]` (script-checked), `[模型]` (model-judged), or `[作者]` (author-judged), making clear what scripts guarantee versus what relies on the model or author.
+- **All the way to video**: Choose per shot between code rendering, video models, stills, live action, stock or a hybrid, then assemble the episode from a single timeline. See [Making the Video](#making-the-video-code-local-tools-and-video-models-together).
 - **Spoiler-safe visuals**: The storyboard and prompt stages start with a spoiler-filtered brief, and use an asset registry and continuity locks to keep characters and scenes consistent across episodes.
 
 ## Honest Notes
 
 - Markdown files are the single source of truth; scripts only perform mechanical checks (word count, formatting, sanitization, banned words, due foreshadowing, presence of continuity lock terms, etc.) and do not judge prose quality.
-- Scripts have zero external dependencies, use only built-in `node:` modules, and require Node.js 22.5+.
+- Check scripts have zero external dependencies, use only built-in `node:` modules, and require Node.js 22.5+. The rendering and assembly kit for the video stage is separate: it needs Python and FFmpeg, plus Blender for code-rendered shots.
 - `fiction-publish` is **experimental**, operates through your logged-in browser, and currently supports Fanqie Novel only.
 - Provider "dialect cards" for prompts were only verified on the check date stated on each card; provider APIs and syntax change, so confirm against official docs before use.
-- This suite **does not call any image or video generation APIs**—it outputs prompts only and lists a manifest for your confirmation before generation.
+- This suite **does not call any image or video generation APIs**. For generated footage it writes prompts and lists a manifest for you to confirm, and you run the generation yourself. Code-rendered footage is rendered on your own machine.
 
 ## Installation
 
@@ -36,7 +37,7 @@ The method is generalized from the actual production workflow of a serialized we
 
 Two plugins:
 
-- `create-fiction`: The 10 core skills.
+- `create-fiction`: The 11 core skills.
 - `create-fiction-extras`: Optional `fiction-story-db` (story index) and experimental `fiction-publish`.
 
 ### Other Hosts
@@ -45,7 +46,8 @@ Copy the entire `skills/<name>/` directory into your host's skills directory (fo
 
 ### Requirements
 
-Scripts require Node.js 22.5+; `fiction-story-db` uses `node:sqlite`.
+- All scripts: Node.js 22.5+; `fiction-story-db` uses `node:sqlite`.
+- Video stage only: FFmpeg and Python 3, plus Blender 5.3 for code-rendered shots. Tested versions are listed in the [kit README](skills/fiction-video/assets/shot-kit/README.md) (Chinese).
 
 ## Quick Start
 
@@ -74,6 +76,82 @@ Start with `fiction-planner` to sharpen a vague idea into a premise with clear s
 
 When unsure where to start, turn to `fiction-workflow`: ask it "where is the project at?" or "what should I do next?"—it reads project state, helps set your endpoint, and hands the next step to the matching skill.
 
+## Making the Video: Code, Local Tools and Video Models Together
+
+The suite no longer stops at prompts. `fiction-video` picks up from the storyboard and turns an episode into something you can play. Not every frame has to come from a video model: the LLM writes scripts, Blender, FFmpeg and Python on your own machine render part of the footage, and that footage is cut together with model-generated clips, sometimes inside a single shot.
+
+### How this differs from using a video model alone
+
+Video models are quick and lively with people. Being exact is hard for them, and so is changing one thing. Clock hands drift, lettering changes, and nudging one object means regenerating a shot in which everything else may move too.
+
+In code, positions, times and lettering are numbers in a file. Hands set to ten past three stay there in every shot. If a lamp looks dim, you change one number and re-render that shot only. The cost is time on your own machine, and code is poor at realistic faces and hands.
+
+The strengths are complementary, so you choose per shot.
+
+### Six methods and what each suits
+
+| Method | Good for | Not good for |
+|---|---|---|
+| Code | Objects, machinery, buildings, maps, interfaces, lettering; anything exact or often revised | Realistic faces, hands, free cloth motion |
+| Generated | Performance, dialogue, water, fire, smoke | Hands of a clock, engraving, exact counts |
+| Still | Empty shots, keepsakes, memories, with a slow push-in | Shots that must show an action |
+| Live action | Hands and real props, often just a phone | Sets, actors, effects |
+| Stock | Generic inserts, archive footage with a usable license | Specific characters or props |
+| Hybrid | Part must be exact, part must feel alive | Layers that keep crossing in front of each other |
+
+The choice is recorded in a production sheet, `production/ep001.md`: a default per segment, then the few shots that need their own treatment. Episode 1 of the demo book has 22 shots, and 4 of them are handled separately.
+
+### Mixing inside one shot
+
+Demo book, episode 1, SH010: an old mantel clock stopped at ten past three in the foreground, with a blurred Lin Yan standing behind it.
+
+![SH010 layers: clock layer, placeholder background, composite](docs/media/sh010-layers.jpg)
+
+- The **clock layer** is rendered in Blender with a transparent background. The felt under the clock is rendered with it, so the contact shadow comes for free.
+- The **background layer** is meant for a video model. The plate shown here is a placeholder drawn by a script, not a generated clip. It lets you fix the seam before the real background arrives.
+- **Compositing** starts with light direction: the door is on the left, so both the clock and the person are lit from the left. Perspective, blur and black level come next, and one layer of grain goes over the whole film at the end.
+
+You can also hand an accurate code-rendered still to the model as a first frame and let it add the motion, or block out camera and timing with rough geometry before deciding which shots to generate or film.
+
+### Five steps
+
+Once the storyboard is final, tell the AI:
+
+> 把第 1 集做成片。先帮我定每一镜用什么办法做，再出个占位样片看节奏。
+>
+> *Turn episode 1 into a video. First decide how each shot should be made, then give me a placeholder cut so I can check the pacing.*
+
+1. **Choose methods**: the AI writes the production sheet and you confirm it.
+2. **Watch the animatic**: unfinished shots appear as cards with their picture notes and lines. If the pacing is off, change shot lengths in the storyboard.
+3. **Make the shots**: code shots go through stills, a low-res motion check, then the full render. For generated shots, you run the prompts yourself and hand back the files.
+4. **Assemble**: picture, sound and subtitles all follow one timeline, with size, frame rate and grain unified.
+5. **Check**: scripts look for missing frames, black screens and frozen pictures. You watch and listen, then go through asset licenses and the platform's AI disclosure rules.
+
+![Episode 1 contact sheet: SH010 and SH020 are rendered, the rest are placeholder cards](docs/media/ep001-animatic.jpg)
+
+### Measured results and limits
+
+Measured on 2026-12-26 on an Apple M4 Mac with 16 GB of memory, Blender 5.3, 1080x1920 at 24 fps:
+
+| What | Time |
+|---|---|
+| All-placeholder cut, 22 shots, 85 s | 23 s |
+| SH010 clock layer, 3 s, 72 frames | 6 min 17 s, about 5.1 s per frame |
+| SH020 tag flip, 5 s, 120 frames | 10 min 4 s, about 4.7 s per frame |
+| Intermediate EXR files for both shots | about 2.2 GB in total |
+
+- It has run on this one machine only. Windows, Linux and NVIDIA GPUs are untested.
+- Only 2 of the 22 demo shots are done, and SH010 still uses a placeholder background, so the repository contains no complete finished episode.
+- Scripts cannot tell whether the result looks or sounds good. The only automatic sound is a faint room tone. Voices, effects and music are up to you.
+- It still calls no generation API. You produce the generated shots yourself.
+- Blender, FFmpeg and Python are needed for this stage only. Novels, scripts, storyboards and prompts work without them.
+
+### Case study and course
+
+*GAME OF TOKENS* is a 140-second short made with the same approach: every frame was built by AI-written Python scripts and rendered in Blender, with no video model involved. The main score came from a music model. [Bilibili](https://www.bilibili.com/video/BV1GASgzREVE/) · [YouTube](https://youtu.be/zNIEyy0cSAM)
+
+The process, the rework log and a 10-second single-shot exercise are covered in a Chinese-language course: [Making video with code: LLM + Blender](https://justincourse.com/courses/ai-edge/code-driven-video-llm-blender).
+
 ## Skills Overview
 
 | Skill | Plugin | What It Does | Bundled Scripts |
@@ -88,6 +166,7 @@ When unsure where to start, turn to `fiction-workflow`: ask it "where is the pro
 | `fiction-short-drama` | create-fiction | Adapted or original vertical short drama: episode outlines, hooks, paywall beats, script checks | drama-check, lint |
 | `fiction-storyboard` | create-fiction | Breaks scripts into "segment → shot" storyboards; builds minimal asset entries & continuity table | storyboard-check, drama-check |
 | `fiction-visual-prompts` | create-fiction | Turns storyboards into reference image, keyframe, and video prompts; dialect cards; pre-gen confirmation | prompt-check, storyboard-check |
+| `fiction-video` | create-fiction | Picks a method per shot, renders code shots, composites them with generated clips, cuts an animatic, assembles and checks the episode | production-check, storyboard-check |
 | `fiction-story-db` | create-fiction-extras | Optional: rebuildable SQLite index for 300+ chapter serials | story-db suite (`node:sqlite`) |
 | `fiction-publish` | create-fiction-extras | Experimental: scheduled Fanqie Novel publishing and status verification | length |
 
@@ -97,7 +176,7 @@ When unsure where to start, turn to `fiction-workflow`: ask it "where is the pro
 
 - Complete story bible: `bible/` (worldbuilding, characters, timeline, foreshadowing, subplots, style guide, etc.).
 - 3 web novel chapters: `chapters/1/1` to `chapters/1/3`.
-- Short drama *The Stopped Clock* (`drama/stopped-clock/`): 3 episode scripts, plus storyboards, visual asset registry, continuity table, and image/video prompts for those 3 episodes.
+- Short drama *The Stopped Clock* (`drama/stopped-clock/`): 3 episode scripts, plus storyboards, visual asset registry, continuity table, and image/video prompts for those 3 episodes, and a production sheet for episode 1.
 
 The seeded test draft is in `evals/fixtures/flawed-chapter/`, containing one flawed chapter and an answer key. `evals/prepare.mjs` prepares a draft book root for eval cases, and `evals/diff.mjs` compares changes before and after a run.
 
@@ -107,10 +186,11 @@ Run checks on the demo book (from the repository root):
 node skills/fiction-short-drama/scripts/drama-check.mjs stopped-clock --root examples/demo-book
 node skills/fiction-storyboard/scripts/storyboard-check.mjs stopped-clock --root examples/demo-book
 node skills/fiction-visual-prompts/scripts/prompt-check.mjs stopped-clock --root examples/demo-book
+node skills/fiction-video/scripts/production-check.mjs stopped-clock --root examples/demo-book
 node skills/fiction-workflow/scripts/status.mjs --root examples/demo-book
 ```
 
-The script and storyboard checks should report 0 blocking errors; the prompt check emits a few "advisory" notices (such as lock terms not appearing verbatim), which are non-blocking. To see how scripts report issues on the seeded draft, run:
+The script and storyboard checks should report 0 blocking errors; the prompt check emits a few "advisory" notices (such as lock terms not appearing verbatim), which are non-blocking; the production check notes that shots are still pending, also non-blocking. To see how scripts report issues on the seeded draft, run:
 
 ```bash
 node skills/fiction-review/scripts/lint.mjs 4 --root evals/fixtures/flawed-chapter
@@ -120,11 +200,13 @@ node skills/fiction-review/scripts/lint.mjs 4 --root evals/fixtures/flawed-chapt
 
 ```text
 .claude-plugin/marketplace.json   Manifest for the two plugins
-skills/<name>/                    Individual skills: SKILL.md, references/, scripts/
+skills/<name>/                    Individual skills: SKILL.md, references/, scripts/, assets/
+skills/fiction-video/assets/shot-kit/   Rendering and assembly template (Python + Blender + FFmpeg)
 shared/lib/                       Single source of truth for shared script code
 shared/manifest.json              Which scripts each skill bundles
 examples/demo-book/               Original demo book
 evals/                            Eval fixtures and helper scripts
+docs/media/                       README images
 docs/spec/                        Shared format contracts for skills and scripts
 docs/agent-team/                  Development board, decisions and lessons
 tools/                            validate.mjs, sync-shared.mjs
@@ -184,7 +266,7 @@ The following open-source projects inspired parts of our approach. All borrowing
 Starting 2026-11-23, this project is licensed under [MIT with Commons Clause v1.0](LICENSE).
 
 - Free use, modification and redistribution are permitted, including use in commercial work, subject to the license terms.
-- Novels, scripts, storyboards and prompts you write with these skills are yours; this license does not restrict them.
+- Novels, scripts, storyboards, prompts and videos you make with these skills are yours; this license does not restrict them.
 - You may not sell the project or a product or service whose value derives entirely or substantially from its functionality (for example, a paid skill bundle or a paid prompt pack). This includes paid hosting, consulting or support when that condition is met.
 - When redistributing the original or modified project, retain the copyright notice, the MIT permission notice and the Commons Clause notice.
 

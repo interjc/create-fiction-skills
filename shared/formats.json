@@ -7,6 +7,7 @@
     "drama":      { "title": "短剧剧本",           "sections": ["6.1", "9.0", "9.1", "9.2", "9.3"] },
     "storyboard": { "title": "视觉资产与分镜",     "sections": ["6.1", "9.4", "9.5", "9.6", "9.9"] },
     "prompts":    { "title": "提示词文件与方言",   "sections": ["6.1", "9.7", "9.8"] },
+    "production": { "title": "制作单与素材台账",   "sections": ["6.1", "9.10", "9.11"] },
     "story-db":   { "title": "story-db 映射",      "sections": ["10"] } },
   "skills": {
     "fiction-init":           ["project", "bible", "chapter", "config"],
@@ -19,5 +20,6 @@
     "fiction-short-drama":    ["project", "bible", "chapter", "drama", "config"],
     "fiction-storyboard":     ["project", "drama", "storyboard", "config"],
     "fiction-visual-prompts": ["project", "drama", "storyboard", "prompts", "config"],
+    "fiction-video":          ["project", "storyboard", "prompts", "production", "config"],
     "fiction-story-db":       ["project", "bible", "chapter", "drama", "story-db"],
     "fiction-publish":        ["project", "chapter", "config"] } }

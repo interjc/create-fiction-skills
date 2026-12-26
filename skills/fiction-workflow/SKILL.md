@@ -1,7 +1,7 @@
 ---
 name: fiction-workflow
 description: >-
-  网文与竖屏短剧流水线路由：查看阶段与逐集进度，选定或切换终点（网文、剧本、分镜或提示词），按门槛交接具体章集，上游改动后按顺序回退。作者问“进行到哪了”“下一步做什么”“该走哪一步”，或说“设定终点”“切换终点”“跑完整条流水线”时使用。具体的单阶段制作请求直接交给负责的 skill。
+  网文与竖屏短剧流水线路由：查看阶段与逐集进度，选定或切换终点（网文、剧本、分镜、提示词或成片），按门槛交接具体章集，上游改动后按顺序回退。作者问“进行到哪了”“下一步做什么”“该走哪一步”，或说“设定终点”“切换终点”“跑完整条流水线”时使用。具体的单阶段制作请求直接交给负责的 skill。
   Route the web-novel and vertical short-drama pipeline. Use for “where am I?”, “what next?”, “which step?”, “set or change the endpoint”, or “run the whole pipeline”. Report project and episode progress, set workflow.target, and route specific chapters or episodes through gates and upstream rechecks. Use the owning skill for a concrete single-stage task.
 license: MIT with Commons Clause v1.0 (see LICENSE)
 compatibility: Agent Skills standard; tested on Claude Code, also readable by Codex and OpenCode. Scripts need Node.js 22.5+.
@@ -12,18 +12,18 @@ metadata:
 
 # 创作总入口与阶段路由
 
-负责判读项目当前阶段与逐集状态、确认流水线终点，并按门槛把下一步工作与具体章集交给负责的兄弟 skill。全链路为「创意 → 网文 → 分集剧本 → 分镜 → 图片与视频提示词」，停在网文或之后任一阶段都是完整终点，也可跳过网文直接做原创短剧。
+负责判读项目当前阶段与逐集状态、确认流水线终点，并按门槛把下一步工作与具体章集交给负责的兄弟 skill。全链路为「创意 → 网文 → 分集剧本 → 分镜 → 图片与视频提示词 → 成片」，停在网文或之后任一阶段都是完整终点，也可跳过网文直接做原创短剧。
 
 ## 何时用 / 不用
 
 - **何时用本 skill**：
   - 询问从哪开始写、下一步做什么、项目整体进度或各集状态。
-  - 了解从创意到网文 / 短剧 / 分镜 / 提示词的全流程分工。
+  - 了解从创意到网文 / 短剧 / 分镜 / 提示词 / 成片的全流程分工。
   - 选定或切换流水线终点（如「只写小说不做短剧」，或调高 / 降低终点）。
   - 上游文件修改后，确认应按什么顺序回退重跑受影响的下游产物。
 - **不用本 skill（具体制作请求直接交对应 skill；本 skill 绝不代做兄弟 skill 的活，也不复述其方法）**：
-  - 已明确点名制作任务（例如「写第 5 章」「审校这章」「把第 3 章改成短剧」「给第 2 集画分镜」「写生图提示词」「发到番茄」）→ 直接交给对应 skill，不经本 skill 绕行。
-  - 各兄弟 skill 归属：`fiction-init`（建书骨架、导入旧稿、更新公开章冻结清单）、`fiction-planner`（网文创意孵化、卖点定位、起草 `publish/blurb.md`、黄金三章、全书与卷级规划）、`fiction-chapter`（单章 `outline.md`、正文起草、结构重写、章后回写与回写扫描）、`fiction-review`（章节与对外文案审校、去 AI 味、获准局部回修、跨章复核）、`fiction-continuity`（跨章与全局 story bible 治理、冲突裁决、伏笔/支线审计、卷末复盘）、`fiction-craft`（场景/对话/氛围/章型技法、题材包、`bible/style-guide.md`）、`fiction-short-drama`（小说改编或原创短剧立项、映射表、分集剧本）、`fiction-storyboard`（拆段切镜、最小视觉资产条目、跨集连戏表）、`fiction-visual-prompts`（补全资产完整外观与锁定词、参考图与帧图/视频提示词、生成前预览确认）、`fiction-story-db`（可选 extras，约 300 章以上长篇派生索引）、`fiction-publish`（实验 extras，平台提交章节与已审简介）。
+  - 已明确点名制作任务（例如「写第 5 章」「审校这章」「把第 3 章改成短剧」「给第 2 集画分镜」「写生图提示词」「把第 1 集做成片」「发到番茄」）→ 直接交给对应 skill，不经本 skill 绕行。
+  - 各兄弟 skill 归属：`fiction-init`（建书骨架、导入旧稿、更新公开章冻结清单）、`fiction-planner`（网文创意孵化、卖点定位、起草 `publish/blurb.md`、黄金三章、全书与卷级规划）、`fiction-chapter`（单章 `outline.md`、正文起草、结构重写、章后回写与回写扫描）、`fiction-review`（章节与对外文案审校、去 AI 味、获准局部回修、跨章复核）、`fiction-continuity`（跨章与全局 story bible 治理、冲突裁决、伏笔/支线审计、卷末复盘）、`fiction-craft`（场景/对话/氛围/章型技法、题材包、`bible/style-guide.md`）、`fiction-short-drama`（小说改编或原创短剧立项、映射表、分集剧本）、`fiction-storyboard`（拆段切镜、最小视觉资产条目、跨集连戏表）、`fiction-visual-prompts`（补全资产完整外观与锁定词、参考图与帧图/视频提示词、生成前预览确认）、`fiction-video`（逐镜定做法、制作单与素材台账、代码渲染与混合叠层、占位样片、整集合成与质检）、`fiction-story-db`（可选 extras，约 300 章以上长篇派生索引）、`fiction-publish`（实验 extras，平台提交章节与已审简介）。
 
 ## 开始前
 
@@ -55,7 +55,7 @@ node <本 skill 目录>/scripts/status.mjs --root <书根> --json
 
 ### 3. 定终点与定界 `[作者]`
 
-- **选定终点**：`fiction-init` 已写入终点时直接沿用；当 `target` 为 `null` 且作者尚未回答时，一次性请作者选择终点（[SB §8](references/formats/config.md)）：`novel`（只写网文）/ `script`（到分集剧本）/ `storyboard`（到分镜）/ `prompts`（到图片与视频提示词）。原创短剧可直接走 `fiction-short-drama` 模式 B。
+- **选定终点**：`fiction-init` 已写入终点时直接沿用；当 `target` 为 `null` 且作者尚未回答时，一次性请作者选择终点（[SB §8](references/formats/config.md)）：`novel`（只写网文）/ `script`（到分集剧本）/ `storyboard`（到分镜）/ `prompts`（到图片与视频提示词）/ `video`（到成片）。原创短剧可直接走 `fiction-short-drama` 模式 B。
 - **写入 `workflow.target`**：
   - 书项目骨架已存在时，只在 `workflow.target` 仍为 `null` 且作者已确认终点时，由本 skill 按 [SB §8](references/formats/config.md) 写入并核对（保留其余键不变）；书根已有 `bible/` 但还没有 `.fiction/config.json` 时，只按 SB §8 新建仅含 `{"workflow":{"target":…}}` 的最小配置，这是本 skill 唯一可新建的文件。
   - 书项目尚未建骨架时，把作者已答的终点交给 `fiction-init` 写入，建好后重读配置；仍为 `null` 才按上一条补写。若因缺少 `fiction-init` 而仅建了最小降级骨架（无 `.fiction/config.json`），在汇报中注明「`workflow.target` 待写入配置」并保留作者已确认值。
@@ -72,7 +72,7 @@ node <本 skill 目录>/scripts/status.mjs --root <书根> --json
 | 无书根 / `empty`（网文意向，点子模糊） | 尚无故事定位与卖点 | `fiction-planner` | 模糊想法、题材意向；先收敛定位再建书 |
 | 无书根 / `empty`（网文意向，创意已定） | 方向已定，缺项目骨架 | `fiction-init` | 书根路径与作者已确认终点；由 `fiction-init` 建骨架并写 `workflow.target` |
 | 无书根 / `empty` / 仅有规范旧稿无档案 | `novel.bible === false`，有外部旧稿或无档案手稿 | `fiction-init`（作者要求反抽档案时请它先确认导入范围） | 旧稿路径、章卷意向与公开状态待核清单；改短剧（模式 C）也先走此步 |
-| 无书根 / `empty`（仅原创短剧意向，不写网文） | `target` 为 `script` / `storyboard` / `prompts` | `fiction-init` → `fiction-short-drama`（模式 B） | 交书根与已确认终点，搭最小骨架后由 `fiction-short-drama` 自行完成短剧立项（无需先走 `fiction-planner`） |
+| 无书根 / `empty`（仅原创短剧意向，不写网文） | `target` 为 `script` / `storyboard` / `prompts` / `video` | `fiction-init` → `fiction-short-drama`（模式 B） | 交书根与已确认终点，搭最小骨架后由 `fiction-short-drama` 自行完成短剧立项（无需先走 `fiction-planner`） |
 | 已有短剧目录但尚无分集 | `series[].stage === null`（`stage` 可为 `empty`/`bible`/`novel`），`target` 非 `novel` | `fiction-short-drama` | `series`、`series.md` 与 `adaptation-map.md`；缺基础档案先补最小骨架 |
 | `bible`（走网文路线） | `novel.bible === true && novel.chapters === 0`；卷规划缺目标章职责 | `fiction-planner` | 书根与 `bible/`；补齐全书大纲、卷规划表与目标起始章（可从第 0 或第 1 章起） |
 | `bible`（走网文路线） | 卷规划已确认起始章与本章职责 | `fiction-chapter` | 书根、已确认卷号与规划表给出的章号（不写死第 1 章） |
@@ -82,9 +82,11 @@ node <本 skill 目录>/scripts/status.mjs --root <书根> --json
 | 启动小说改短剧（模式 A） | `target` 非 `novel`，`novel.bible === true` 且已有定稿（无档案手稿走模式 C 先交 `fiction-init`） | `fiction-short-drama`（模式 A） | 书根、`bible/` 与已定稿范围 |
 | 剧本门槛未过（任意高于 `novel` 的 `target`） | 目标集 `script !== "final"`（含 `null`/`draft`/`revised`）、映射缺行、或缺 `drama-check` / `lint --series` 通过报告 | `fiction-short-drama` | **点名 `series` 与具体集号**、`episodes/`、`adaptation-map.md` 与相关 `warnings` |
 | 到达 `script` 终点 | `target: script` 且目标集均过剧本门槛（即使磁盘已有更高阶段文件） | 停在剧本终点 | 已达当前终点；不推进分镜，按需可交 `fiction-review` 精修台词 |
-| 进分镜 / 分镜门槛未过 | `target` 为 `storyboard` 或 `prompts`；**已过剧本门槛**（`script: final` + 映射完整 + `drama-check` 与 `lint --series` 通过），但 `storyboard !== "final"` 或 `assets === false` | `fiction-storyboard` | **点名 `series` 与具体集号**、已定稿剧本、映射表与 `visual/` |
+| 进分镜 / 分镜门槛未过 | `target` 为 `storyboard`、`prompts` 或 `video`；**已过剧本门槛**（`script: final` + 映射完整 + `drama-check` 与 `lint --series` 通过），但 `storyboard !== "final"` 或 `assets === false` | `fiction-storyboard` | **点名 `series` 与具体集号**、已定稿剧本、映射表与 `visual/` |
 | 到达 `storyboard` 终点 | `target: storyboard` 且目标集均过分镜与资产门槛（即使磁盘已有提示词文件） | 停在分镜终点 | 已达当前终点；不推进提示词 |
 | 提示词阶段（`target: prompts`） | **已过剧本门槛且已过分镜与资产门槛**（`storyboard: final` + `assets: true` + `storyboard-check` 零阻断） | `fiction-visual-prompts` | **点名 `series` 与具体集号**、分镜、`visual/assets.md`、`refs` 与块状态；由其核对镜段覆盖、参考图就绪与当前批次确认。本 skill 绝不授权生成；提示词交付后停下即合法终点，作者在套件外生成后可按需回 `fiction-visual-prompts` 回填 |
+| 成片阶段（`target: video`） | **已过分镜与资产门槛**；提示词不是必经门槛，只有做法含「生成」的镜头才需要 | `fiction-video`（先定逐镜做法）；定为生成的镜头缺提示词时 → `fiction-visual-prompts` → 回 `fiction-video` | **点名 `series` 与具体集号**、分镜、`visual/assets.md`、已有的 `production/ep{NNN}.md` 与 `prompts/ep{NNN}-video.md`。`production` 列为 `null` 表示还没写制作单 |
+| 到达 `video` 终点 | `target: video` 且目标集 `production.done === production.blocks`，成片质检与作者验收由 `fiction-video` 汇报 | 停在成片终点 | 块数只说明登记情况，不代表整集已合成或作者看过；是否发布由作者决定 |
 
 **长篇可选索引**：仅当网文约 300 章以上、需要高频跨卷检索时，可提示可选装 `fiction-story-db`（extras 插件，建在 Markdown 之后的派生索引，永不作为必需前提，[SB §1](references/formats/project.md)）。
 
@@ -93,10 +95,11 @@ node <本 skill 目录>/scripts/status.mjs --root <书根> --json
 当上游变动且下游**已存在受影响产物**时，严格按 [SB §3](references/formats/project.md)（上游优先）与 [SB §4.2](references/formats/project.md)（按事件写回）顺序交接，绝不跳过任何一环的检查脚本：
 
 1. **共享设定、共享人物稳定特征或未冻结小说章变动**：共享设定与人物稳定特征交 `fiction-continuity`（未冻结章正文先在 `fiction-chapter` / `fiction-review` 收口；冻结章不可改，经作者拍板在 `bible/canon.md` 记兼容口径）→ 对照 `adaptation-map.md` 找出**已存在且受影响**的集号交 `fiction-short-drama` → 受影响集已有分镜/提示词时按第 2 条继续。
-2. **已有下游产物的集数改了剧本**：交 `fiction-short-drama` 修订、补全映射并跑 `drama-check` 与 `lint --series` 至零阻断后重新定稿 → 对**已存在且受影响**的分镜（含跨集连戏受波及的后续集）交 `fiction-storyboard` 重跑 `storyboard-check` 并更新分镜与 `visual/continuity.md` → 对**已存在且受影响**的提示词交 `fiction-visual-prompts` 同步并重跑 `prompt-check`。
+2. **已有下游产物的集数改了剧本**：交 `fiction-short-drama` 修订、补全映射并跑 `drama-check` 与 `lint --series` 至零阻断后重新定稿 → 对**已存在且受影响**的分镜（含跨集连戏受波及的后续集）交 `fiction-storyboard` 重跑 `storyboard-check` 并更新分镜与 `visual/continuity.md` → 对**已存在且受影响**的提示词交 `fiction-visual-prompts` 同步并重跑 `prompt-check` → 已有制作单的集按第 4 条收尾。
 3. **分镜或视觉资产变动（按写入归属分流）**：
    - 改分镜、跨集连戏或最小资产条目 / 揭示门禁 → `fiction-storyboard`（过 `storyboard-check`）→ 若已有受影响提示词，再交 `fiction-visual-prompts` 同步并过 `prompt-check`。
    - 仅补全或调整 `visual/assets.md` 的完整外观、提示词称呼或锁定词（不改共享设定、不动镜头设计）→ 直接交 `fiction-visual-prompts` 重跑 `storyboard-check` 与 `--brief` 复核资产，再同步受影响的参考图与已存在提示词并过 `prompt-check`。
+4. **已有制作单的集，分镜改了镜头或时长**：上面几条走完后交 `fiction-video` 重跑 `production-check`、重新导出时间表，**只重做受影响的镜**：帧数变了的代码镜头重渲，长度不够的生成片段重出，新增镜头补做法，其余片段沿用，最后重新合成。只改台词文字时重新导出时间表再合成即可，不重渲画面。资产外观改了，用到该道具的代码镜头和参考图都要重做。
 
 ### 6. 缺兄弟 skill 时的降级
 
@@ -113,6 +116,7 @@ node <本 skill 目录>/scripts/status.mjs --root <书根> --json
 | `fiction-short-drama` | 缺短剧剧本工具：交付 `bible/`（或手稿 / 立项笔记）与 `drama/{series}/`，由作者手写 `series.md`、`adaptation-map.md` 与 `episodes/ep{NNN}.md`；`drama-check` 与 `lint --series` 未运行。 |
 | `fiction-storyboard` | 缺分镜工具：交付已定稿 `episodes/ep{NNN}.md`、`adaptation-map.md` 与 `visual/`，由作者手建/手修 `visual/assets.md`、`visual/continuity.md` 与 `storyboards/ep{NNN}.md`；前置 `drama-check`、防剧透 `--brief` 与 `storyboard-check` 未运行。 |
 | `fiction-visual-prompts` | 缺提示词工具：交付已定稿 `storyboards/ep{NNN}.md`、`visual/assets.md`、`visual/continuity.md` 与 `episodes/ep{NNN}.md`，由作者补全锁定词并手写 `prompts/assets-image.md`、`prompts/ep{NNN}-image.md` 与 `prompts/ep{NNN}-video.md`；前置 `storyboard-check`、`prompt-check` 与生成前预览清单未运行。 |
+| `fiction-video` | 缺成片工具：交付已定稿 `storyboards/ep{NNN}.md`、`visual/assets.md` 与已有的 `prompts/ep{NNN}-video.md`，由作者用自己的剪辑软件按分镜的镜头时长拼接，外来素材的来源与许可自行登记；`production-check`、时间表导出、占位样片与成片质检未运行。 |
 | `fiction-publish` | 缺实验性发布工具：交付作者确认的定稿路径或获准提交的 `publish/blurb.md` 及 `publish/log.csv`，由作者自行登录平台提交记账；`length` 本地参考计数、平台字数核验与日志复算未运行。 |
 | `fiction-story-db` | 缺可选索引工具：继续直接读 `bible/sources.md` 与 Markdown 源文件；可选 SQLite 派生索引未建立（不影响任何必跑检查）。 |
 

@@ -9,13 +9,14 @@
 - [阶段 3：竖屏短剧分集剧本（`script`）](#阶段-3竖屏短剧分集剧本script)
 - [阶段 4：分镜与最小视觉资产（`storyboard`）](#阶段-4分镜与最小视觉资产storyboard)
 - [阶段 5：图片与视频提示词（`prompts`）](#阶段-5图片与视频提示词prompts)
+- [阶段 6：成片（`video`）](#阶段-6成片video)
 - [横向配套与可选扩展](#横向配套与可选扩展)
 
 ## 套件原则
 
-1. **任一阶段均可作终点**：全链路为「创意 → 网文 → 分集剧本 → 分镜 → 图片 / 视频提示词」，停在 `novel`、`script`、`storyboard` 或 `prompts` 都是完整项目（[SB §2](formats/project.md)）。
+1. **任一阶段均可作终点**：全链路为「创意 → 网文 → 分集剧本 → 分镜 → 图片 / 视频提示词 → 成片」，停在 `novel`、`script`、`storyboard`、`prompts` 或 `video` 都是完整项目（[SB §2](formats/project.md)）。
 2. **支持原创短剧直入**：不写网文也可直接进入短剧阶段，跳过网文阶段不算缺失。
-3. **Markdown 为唯一权威**：设定、正文、剧本、分镜与提示词均保存在主写 Markdown 文件中，主写入口登记在 `bible/sources.md`（[SB §1](formats/project.md)、[SB §5](formats/project.md)）。
+3. **Markdown 为唯一权威**：设定、正文、剧本、分镜、提示词与制作单均保存在主写 Markdown 文件中，主写入口登记在 `bible/sources.md`（[SB §1](formats/project.md)、[SB §5](formats/project.md)）。
 4. **上游优先与诚实分工**：冲突裁决与上游改动回退遵守 [SB §3](formats/project.md) 与 [SB §4.2](formats/project.md)；脚本只保证机械规则，内容判断归模型，拍板、定稿、合规、发布与外部生成归作者。
 
 ## 阶段 0：建书与导入（`empty` → `bible`）
@@ -61,12 +62,21 @@
 
 ## 阶段 5：图片与视频提示词（`prompts`）
 
-> **套件终站（`workflow.target: "prompts"`）**；本套件不调用任何生成接口，交付提示词后即可停下。
+> `workflow.target: "prompts"` 时到此为止；本套件不调用任何生成接口，交付提示词后即可停下。
 
 - **负责 skill**：`fiction-visual-prompts`（镜头设计与段时长问题退回 `fiction-storyboard`，[SB §3](formats/project.md)）。
 - **产出路径**（[SB §2](formats/project.md)）：补全后的 `drama/{series}/visual/assets.md`（完整外观、提示词称呼与锁定词）、`drama/{series}/prompts/assets-image.md`、`drama/{series}/prompts/ep{NNN}-image.md`、`drama/{series}/prompts/ep{NNN}-video.md`，以及经作者核对官方文档后写入 `.fiction/config.json` 的方言参数；作者若在套件外生成成品，可按需放置文件（如 `drama/{series}/visual/refs/`）并回填。
 - **把关检查**：入口门槛（`storyboard-check.mjs` 零阻断 + `--brief`）、`prompt-check.mjs`（块结构、引用、已出文件存在性、内部编号与脱敏、台词包含、锁定词提示、防剧透、长度与方言参数比较）；画面与声音匹配归模型，方言核对、是否外部生成与成品验收归作者。
 - **完成定义**：目标集提示词通过 `prompt-check`（零阻断）、覆盖计划镜段并交付作者即可作为终点；外部生成与回填 `文件` / `状态：已出` 为作者按需执行的后续动作。
+
+## 阶段 6：成片（`video`）
+
+> **套件最后一站（`workflow.target: "video"`）**；代码镜头在作者的机器上渲染，生成类镜头仍由作者自己拿提示词去出片。
+
+- **负责 skill**：`fiction-video`（镜头时长与设计退回 `fiction-storyboard`，生成镜头缺提示词交 `fiction-visual-prompts`）。提示词不是必经门槛：全部用代码、静帧、实拍或素材做的集可以从分镜直接过来。
+- **产出路径**（[SB §2](formats/project.md)）：`drama/{series}/production/ep{NNN}.md`（逐镜做法）、`drama/{series}/production/sources.md`（素材与许可台账）、`drama/{series}/production/clips/ep{NNN}/`（各镜成片段）；用模板工程时另有 `drama/{series}/production/kit/`。
+- **把关检查**：入口门槛（`storyboard-check.mjs` 零阻断 + 分镜定稿）、`production-check.mjs`（每镜一个负责块、引用与文件存在、时间表换算、台账必填项）、合成后的规格、黑屏与停帧检查；做法与接缝归模型，开始渲染、付费生成、声音画面验收、许可与发布归作者。
+- **完成定义**：制作单定稿且 `production-check` 零阻断（每镜已出且文件存在），整集合成质检通过，作者从头看过、听过。
 
 ## 横向配套与可选扩展
 

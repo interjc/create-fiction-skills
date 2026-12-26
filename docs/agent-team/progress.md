@@ -39,6 +39,7 @@ Back to the [board](README.md). Dates are absolute (YYYY-MM-DD). Acceptance numb
 | T11 | D-11 | 1e9d7c7 | Fable 5.2 咨询；契约 SB §8、§9.2、scripts drama-check 由总监改 |
 | T12 | D-11 | 07f1bd3, (this commit) | 脚本 126/149 tests；正文与示例书 L3 审 10 条 → 返修；示例书四检查器 0 block，prompt-check 建议回到基线 10 |
 | T13 | plan §10 | (this commit) | README 中英致谢行补本轮五项 |
+| T14 | D-13, SB §9.10–§9.11 | (this commit) | `fiction-video`、制作单与时间表、shot-kit、README 独立章节；GPT 四轮审核后 PASS；348 tests；M4 真渲 SH010、SH020 并合成整集样片 |
 
 ## Next-up queue
 

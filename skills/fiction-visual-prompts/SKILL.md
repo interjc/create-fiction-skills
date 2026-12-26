@@ -1,8 +1,8 @@
 ---
 name: fiction-visual-prompts
 description: >-
-  把短剧分镜写成资产参考图、首尾帧和分段视频提示词。补全视觉资产与连戏锁，生成前列清单请作者确认。用户说“按分镜写生图词”“出首帧提示词”“写图生视频 prompt”“换提示词方言”或“确认这一批出图出片”时就用，即使没说 skill 名。改镜头交给 fiction-storyboard。本 skill 不调用生成接口。
-  Turn short drama storyboards into asset references, first and last frame prompts, and video prompts with continuity locks and author approval before generation. Use for image prompts, video prompts, dialect changes, or batch approval. Send shot changes to fiction-storyboard. This skill never calls generation APIs.
+  把短剧分镜写成资产参考图、首尾帧和分段视频提示词。补全视觉资产与连戏锁，生成前列清单请作者确认。用户说“按分镜写生图词”“出首帧提示词”“写图生视频 prompt”“换提示词方言”或“确认这一批出图出片”时就用，即使没说 skill 名。改镜头交给 fiction-storyboard，渲染、合成、做成片交给 fiction-video。本 skill 不调用生成接口。
+  Turn short drama storyboards into asset references, first and last frame prompts, and video prompts with continuity locks and author approval before generation. Use for image prompts, video prompts, dialect changes, or batch approval. Send shot changes to fiction-storyboard, and rendering, compositing or episode assembly to fiction-video. This skill never calls generation APIs.
 license: MIT with Commons Clause v1.0 (see LICENSE)
 compatibility: Agent Skills standard. Scripts need Node.js 22.5+.
 metadata:
@@ -16,7 +16,7 @@ metadata:
 
 ## 何时用 / 不用
 
-有分镜，要补固定外观、参考图槽位、逐镜帧图、逐段视频提示词，或复核和登记生成批次时使用。剧本管戏，分镜管拍法：这里不改台词、段镜、镜号、时长、走位、运镜或连戏表。`fiction-storyboard` 建资产最小条目、维护分镜与连戏。本 skill 补全 `visual/assets.md`，负责 `prompts/` 下的文件。发现画面设计有问题，交回 `fiction-storyboard`。改戏或台词先交 `fiction-short-drama`，再更新分镜，不在提示词里另写一版。[SB §3](references/formats/project.md)
+有分镜，要补固定外观、参考图槽位、逐镜帧图、逐段视频提示词，或复核和登记生成批次时使用。剧本管戏，分镜管拍法：这里不改台词、段镜、镜号、时长、走位、运镜或连戏表。`fiction-storyboard` 建资产最小条目、维护分镜与连戏。本 skill 补全 `visual/assets.md`，负责 `prompts/` 下的文件。发现画面设计有问题，交回 `fiction-storyboard`。改戏或台词先交 `fiction-short-drama`，再更新分镜，不在提示词里另写一版。每镜用什么做法、代码渲染、叠层与合成整集交给 `fiction-video`；它的制作单已把某镜定为代码、实拍、静帧或素材时，那一镜不用出片，段提示词照样按整段写，作者按制作单取用。[SB §3](references/formats/project.md)
 
 ## 开始前
 
@@ -66,7 +66,7 @@ metadata:
 
    对照分镜核对计划中的镜与段是否齐全。`--json` 的 `segments_covered` 统计有未作废视频块的段，未覆盖的段只进计数，另列待办。
 
-7. **付费生成前确认。** 套件只写提示词，不调用生成接口，不代点生成。当前批次写好且无 `block` 后，用 `node <本 skill 目录>/scripts/prompt-check.mjs <series> --ep N --json` 的 `blocks` 列预览：每块的键、种类、方言、视频时长、参考图张数、长度、涉及资产。合计图片张数、视频段数和总秒数。不估价，提醒作者自行查平台计费。等作者明确确认这一批，才把清单里的草稿标成 `状态：已确认`。针对别的事说「继续」「好的」不算。已确认批次有内容变更（包括正文、负面词、挂图或次序等），受影响的块退回草稿，重检、重列、重确认。建议本集从参考图、帧图做到视频，再开下一集。作者当场决定是否自行生成或另用宿主提供的生成工具，本 skill 只交付已确认的块供生成。作者生成后告知文件位置，再按 [SB §9.7](references/formats/prompts.md) 回填 `文件` 与 `状态：已出`，重跑 `prompt-check` 验路径。作者提供的外部图不是付费生成项，验实后按实际文件登记。
+7. **付费生成前确认。** 套件只写提示词，不调用生成接口，不代点生成。当前批次写好且无 `block` 后，用 `node <本 skill 目录>/scripts/prompt-check.mjs <series> --ep N --json` 的 `blocks` 列预览：每块的键、种类、方言、视频时长、参考图张数、长度、涉及资产。合计图片张数、视频段数和总秒数。不估价，提醒作者自行查平台计费。等作者明确确认这一批，才把清单里的草稿标成 `状态：已确认`。针对别的事说「继续」「好的」不算。已确认批次有内容变更（包括正文、负面词、挂图或次序等），受影响的块退回草稿，重检、重列、重确认。建议本集从参考图、帧图做到视频，再开下一集。作者当场决定是否自行生成或另用宿主提供的生成工具，本 skill 只交付已确认的块供生成。作者要接着做成片时，出好的片段交给 `fiction-video` 核对时长和帧率并合成；没装它时，请作者按分镜的镜头时长在剪辑软件里截取。作者生成后告知文件位置，再按 [SB §9.7](references/formats/prompts.md) 回填 `文件` 与 `状态：已出`，重跑 `prompt-check` 验路径。作者提供的外部图不是付费生成项，验实后按实际文件登记。
 
 ## 检查
 

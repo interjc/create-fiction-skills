@@ -43,6 +43,7 @@ export const DEFAULT_CONFIG = {
     image: { dialect: 'generic', max_chars: 1000 }, video: { dialect: 'generic', max_chars: 1500 },
     dialogue_check: true, dialects: {},
   },
+  production: { fps: 24, size: '1080x1920' },
   workflow: { target: null },
 };
 
@@ -71,6 +72,11 @@ const dialectSettings = {
 const term = x => nonempty(x) || (object(x) && nonempty(x.term) && string(x.hint));
 const projectPath = x => nonempty(x) && !path.isAbsolute(x) && !x.includes('\\')
   && !x.split('/').includes('..') && !x.includes('\0');
+/** 「宽x高」转为 [宽, 高]；编码器要求偶数，非法返回 null。 */
+export function parseSize(value) {
+  const size = /^(\d+)x(\d+)$/.exec(value ?? '')?.slice(1).map(Number);
+  return size?.every(n => Number.isSafeInteger(n) && n > 0 && n % 2 === 0) ? size : null;
+}
 const range = x => {
   if (!string(x)) return false;
   try { return parseChapterRef(x) !== null; } catch { return false; }
@@ -124,7 +130,8 @@ const schema = {
     dialects: x => object(x) && Object.entries(x).every(([id, entry]) => dialectId(id) && object(entry)
       && Object.entries(dialectSettings).every(([key, check]) => !Object.hasOwn(entry, key) || check(entry[key]))),
   },
-  workflow: { target: nullable(oneOf('novel', 'script', 'storyboard', 'prompts')) },
+  production: { fps: positive, size: x => string(x) && parseSize(x) !== null },
+  workflow: { target: nullable(oneOf('novel', 'script', 'storyboard', 'prompts', 'video')) },
 };
 
 function merge(defaults, overrides) {

@@ -19,20 +19,21 @@ test('§13 exact JSON fields and human stage/table; malformed files warn and exi
   keys(data, 'tool spec_version root ok target stage novel series warnings');
   keys(data.novel, 'bible chapters last_chapter frozen');
   assert.deepEqual(data.novel, { bible: true, chapters: 3, last_chapter: 3, frozen: 1 });
-  assert.equal(data.stage, 'prompts');
+  assert.equal(data.stage, 'video');
   assert.equal(data.target, null);
   const series = data.series.find(item => item.series === 'paper-lantern');
   keys(series, 'series title total stage assets refs episodes');
   keys(series.refs, 'total done');
-  keys(series.episodes[0], 'episode script storyboard image video');
+  keys(series.episodes[0], 'episode script storyboard image video production');
   keys(series.episodes[0].image, 'blocks approved done');
   assert.deepEqual(series.refs, { total: 2, done: 2 });
   assert.deepEqual(series.episodes[0], { episode: 3, script: 'revised', storyboard: 'draft',
-    image: { blocks: 2, approved: 1, done: 1 }, video: { blocks: 1, approved: 1, done: 0 } });
+    image: { blocks: 2, approved: 1, done: 1 }, video: { blocks: 1, approved: 1, done: 0 },
+    production: { blocks: 3, approved: 0, done: 3 } });
   assert.ok(data.warnings.some(line => line.includes('bad-cut/storyboards/ep004.md')));
   const plain = command('--root', root);
-  assert.match(plain.stdout, /^阶段：prompts（目标：未设定）/);
-  assert.match(plain.stdout, /\| 集 \| 剧本 \| 分镜 \| 图片提示词 \| 视频提示词 \|/);
+  assert.match(plain.stdout, /^阶段：video（目标：未设定）/);
+  assert.match(plain.stdout, /\| 集 \| 剧本 \| 分镜 \| 图片提示词 \| 视频提示词 \| 制作单 \|/);
   assert.equal(command('--help').status, 0);
   assert.match(command('--help').stdout, /scripts\/status.mjs/);
   assert.equal(command('--ep', '3').status, 2);
@@ -73,6 +74,14 @@ test('§13 each stage, stage order by existence, frozen/target, and parse warnin
   assert.equal(status().stage, 'prompts');
   assert.deepEqual(status().series[0].episodes.map(row => [row.episode, row.script, row.storyboard, row.video?.done ?? null]),
     [[2, 'final', null, null], [3, null, null, 1], [5, null, 'revised', null]]);
+  put('drama/paper-lantern/production/sources.md', '# 素材台账\n');
+  assert.equal(status().stage, 'prompts', '只有台账不算进入成片阶段');
+  put('drama/paper-lantern/production/ep005.md', '# 第5集制作单\n\n## SEG01\n- 做法：代码\n- 状态：已确认\n\n## SEG02\n- 做法：静帧\n- 状态：作废\n');
+  assert.equal(status().stage, 'video');
+  assert.deepEqual(status().series[0].episodes[2].production, { blocks: 1, approved: 1, done: 0 });
+  assert.equal(status().series[0].episodes[0].production, null);
+  put('.fiction/config.json', '{"workflow":{"target":"video"}}');
+  assert.equal(status().target, 'video');
   assert.equal(command('--root', dir).status, 0);
   put('.fiction/config.json', '{"workflow":{"target":"bad"}}');
   assert.equal(command('--root', dir, '--json').status, 2);

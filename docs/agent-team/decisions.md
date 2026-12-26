@@ -93,3 +93,10 @@ Back to the [board](README.md). Append new decisions at the end. Never rewrite o
 - Motivation and evidence: MIT 已要求署名但允许转卖；Commons Clause 只禁“出售”，不限制商用写作与产出。条款原文核对自该仓库 LICENSE 与 n8n 早期 LICENSE（commonsclause.com 在本会话不可达）。
 - Rejected options: CC BY-NC-SA 4.0（禁一切商用，比作者要的严）；PolyForm Noncommercial / Shield；MIT + 自写中文附加条款（效力模糊）。
 - Status: 已落地（本次提交）。此前以 MIT 发布的提交仍适用 MIT。
+
+### D-13: 增加成片阶段：新 skill `fiction-video`，逐镜选做法，代码与生视频模型混用 (2026-12-26)
+- Decision: (1) 流水线在提示词之后增加可选的成片阶段，由核心插件里的第 13 个 skill `fiction-video` 负责。它按分镜逐镜决定做法（代码 / 生成 / 静帧 / 实拍 / 素材 / 混合），指导用本地工具（Blender、FFmpeg、Python）渲染，再把各来源的片段按同一张时间表合成、质检。(2) 新增两份契约文件：制作单 `production/ep{NNN}.md`（SB §9.10）与素材台账 `production/sources.md`（SB §9.11）；新脚本 `production-check.mjs`，`--timeline` 导出帧级时间表；`workflow.target` 增加 `video`，`status.mjs` 增加 `video` 阶段。(3) `assets/` 允许放工程模板（Python），不受“脚本零依赖”约束，条件见 skill-authoring §6。(4) 套件仍然不调用任何生成接口：生成类镜头由作者拿提示词去出片，再把文件登记回来。(5) README 中英各开独立一章重点介绍。
+- Decided by: user（“我们之前发了一门课是关于使用 ai 进行视频制作的，也应该加入到这个项目中，作为一个独立章节重点介绍（使用 llm + 本地工具以及相关资源打造视频，有别于之前的生视频模型做视频），其实多种手段可以混合使用”，2026-12-26）；结构由 director 定
+- Motivation and evidence: 套件原来停在提示词，作者拿到提示词后没有下一步。代码渲染的做法来自一条 140 秒短片与一个可复跑的 10 秒单镜工程（2026-12-25 在 Apple M4 上从空目录跑通），优势是位置、时刻、文字都准，改一处只重渲一镜；弱项是写实人物，正好和生视频模型互补。
+- Rejected options: 放进 `fiction-visual-prompts`（它只写提示词，职责会混）；放进 extras 插件（作者要求重点介绍）；直接接生成接口（要管密钥和费用，且厂商接口常变）；另开一个仓库（用不上分镜、资产库和时间表）。
+- Status: 契约已改；T14 落地（2026-12-26）。落地时补了两条口径：混合镜单层文件的目录约定（SB §9.10）、`--timeline` 的用法边界（scripts §14）

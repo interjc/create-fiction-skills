@@ -45,6 +45,7 @@ test('every SB §8 key and default exactly matches', () => {
       image: { dialect: 'generic', max_chars: 1000 }, video: { dialect: 'generic', max_chars: 1500 },
       dialogue_check: true, dialects: {},
     },
+    production: { fps: 24, size: '1080x1920' },
     workflow: { target: null },
   });
 });
@@ -94,4 +95,17 @@ test('visual and dialect config validates nested settings while preserving expli
   writeFileSync(file, JSON.stringify(value));
   const invalid = loadConfig(root).errors.join('\n');
   for (const key of ['drama.voiceover.vo_max', 'storyboard.shot.seconds', 'prompts.dialects']) assert.ok(invalid.includes(key));
+});
+
+test('production size needs positive even numbers, fps a positive integer, and video is a target', t => {
+  const root = mkdtempSync(path.join(tmpdir(), 'fiction-config-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, '.fiction'));
+  const load = value => {
+    writeFileSync(path.join(root, '.fiction/config.json'), JSON.stringify(value));
+    return loadConfig(root).errors.length;
+  };
+  assert.equal(load({ production: { fps: 30, size: '720x1280' }, workflow: { target: 'video' } }), 0);
+  for (const size of ['1081x1920', '0x1920', '1080*1920', '1080X1920', 1080]) assert.equal(load({ production: { size } }), 1, String(size));
+  for (const fps of [0, 23.976, '24']) assert.equal(load({ production: { fps } }), 1, String(fps));
 });

@@ -2,5 +2,6 @@
   "book": {
     "title": "{{confirmed_title}}",
     "genres": ["{{genre_id}}"]
-  }
+  },
+  "workflow": { "target": "{{novel|script|storyboard|prompts|video}}" }
 }

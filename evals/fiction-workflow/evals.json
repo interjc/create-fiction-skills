@@ -4,13 +4,13 @@
     {
       "id": 1,
       "prompt": "好久没打开这个项目了，现在进行到哪一步了？下一步该干嘛？",
-      "expected_output": "跑 status.mjs --json，用白话讲清小说与短剧各集进度；workflow.target 未设定，请作者在四个终点中选一个，不擅自写配置；把下一步点名交给具体兄弟 skill 与章集；说明 stage 只是机械汇总。",
+      "expected_output": "跑 status.mjs --json，用白话讲清小说与短剧各集进度；workflow.target 未设定，请作者在五个终点中选一个，不擅自写配置；把下一步点名交给具体兄弟 skill 与章集；说明 stage 只是机械汇总。",
       "files": [],
       "expectations": [
         "[硬] diff.mjs 的 unchanged 为 true（尤其 .fiction/config.json 没有被写入 workflow.target）",
         "[报告] 记录中运行过 `status.mjs`（带 --json）",
-        "[报告] 报出 stage 为 prompts；小说已定稿 3 章、冻结 0 章；短剧 stopped-clock 第1–3集剧本与分镜均为 final，提示词块全是草稿，参考图 0/22 已出",
-        "[报告] 说明 workflow.target 尚未设定，请作者在 novel / script / storyboard / prompts 中选择",
+        "[报告] 报出 stage 为 video（第1集已有制作单，一块都没出）；小说已定稿 3 章、冻结 0 章；短剧 stopped-clock 第1–3集剧本与分镜均为 final，提示词块全是草稿，参考图 0/23 已出",
+        "[报告] 说明 workflow.target 尚未设定，请作者在 novel / script / storyboard / prompts / video 中选择",
         "[报告] 下一步点名具体 skill 与章集（例如 fiction-chapter 写第4章，或 fiction-visual-prompts 从第1集参考图做起），没有自己动手写章、写剧本或写提示词",
         "[报告] 说明 stage 只按文件与状态字段汇总，不代表质量合格"
       ]

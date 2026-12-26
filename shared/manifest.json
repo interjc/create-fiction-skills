@@ -10,6 +10,7 @@
     "fiction-publish": ["length"],
     "fiction-storyboard": ["storyboard-check", "drama-check"],
     "fiction-visual-prompts": ["prompt-check", "storyboard-check"],
+    "fiction-video": ["production-check", "storyboard-check"],
     "fiction-workflow": ["status"]
   }
 }

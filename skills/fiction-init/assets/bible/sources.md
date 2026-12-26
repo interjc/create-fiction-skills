@@ -28,3 +28,5 @@
 | drama_ref_images | 资产参考图 | drama/{series}/prompts/assets-image.md | - | 写提示词 | 出图、选定、作废 | owner_only | - |
 | drama_image_prompts | 分镜帧图提示词 | drama/{series}/prompts/ | - | 写视频提示词 | 分镜改动后、确认或出图后 | owner_only | - |
 | drama_video_prompts | 视频提示词 | drama/{series}/prompts/ | - | 生成前确认 | 分镜改动后、确认或出片后 | owner_only | - |
+| drama_production | 逐镜做法与成片段 | drama/{series}/production/ep{NNN}.md | - | 定做法、合成 | 做法定下、成片段做完 | owner_only | - |
+| drama_materials | 外来素材与许可 | drama/{series}/production/sources.md | - | 引入素材、发布前 | 引入素材时 | owner_only | - |

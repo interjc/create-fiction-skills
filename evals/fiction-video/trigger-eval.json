@@ -1,0 +1,20 @@
+[
+  {"query": "第1集分镜和提示词都好了，帮我把这一集做成片", "should_trigger": true},
+  {"query": "座钟这镜用代码渲染好，还是交给生视频模型好？", "should_trigger": true},
+  {"query": "用 Blender 把 SH020 铜牌翻面那一镜渲出来", "should_trigger": true},
+  {"query": "先出个 animatic，我想看看第2集整体节奏", "should_trigger": true},
+  {"query": "生成的人物背景拿到了，怎么跟渲好的座钟叠到一起，光好像不对", "should_trigger": true},
+  {"query": "第1集各镜片段都齐了，合成整集，再查一下有没有黑屏和卡住的画面", "should_trigger": true},
+  {"query": "想在片子里用一首 CC BY 的配乐，帮我登记一下，发布前要注意什么", "should_trigger": true},
+  {"query": "我不想全靠 AI 生视频，能不能用代码做一部分画面，两种混着用", "should_trigger": true},
+  {"query": "模型给的片段是 30 帧的，咱们这集是 24 帧，接进去会不会有问题", "should_trigger": true},
+  {"query": "写第2集的图生视频 prompt，每段一条", "should_trigger": false},
+  {"query": "换提示词方言，第1集改成首尾帧的写法", "should_trigger": false},
+  {"query": "SH010 时长改成 4 秒，分镜里顺便加个反应镜", "should_trigger": false},
+  {"query": "第3集剧本定稿了，画分镜", "should_trigger": false},
+  {"query": "林砚的锁定词和参考图槽位补一下", "should_trigger": false},
+  {"query": "三集短剧现在各做到哪一步了，接下来先做哪集", "should_trigger": false},
+  {"query": "第2集台词太长念不完，帮我删短一点", "should_trigger": false},
+  {"query": "把审好的第4章发布到番茄", "should_trigger": false},
+  {"query": "小说第4章这段打斗画面感不够，帮我改得更像电影", "should_trigger": false}
+]

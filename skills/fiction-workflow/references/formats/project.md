@@ -67,6 +67,11 @@
 │       ├── assets-image.md      # 资产参考图槽位与提示词（§9.7）
 │       ├── ep{NNN}-image.md     # 该集分镜帧图提示词（§9.7）
 │       └── ep{NNN}-video.md     # 该集视频提示词（§9.7）
+│   └── production/
+│       ├── ep{NNN}.md           # 制作单：逐段 / 逐镜用什么做法出画面（§9.10）
+│       ├── sources.md           # 外来素材与许可台账（§9.11）
+│       ├── clips/ep{NNN}/       # 各镜成片段，作者或工具放；文件名不限
+│       └── kit/                 # 可选：从 fiction-video 模板复制来的渲染与合成工程
 └── publish/
     ├── blurb.md                 # 书名、简介、标签、宣传语等对外文案（按正文标准 lint）
     └── log.csv                  # fiction-publish 的发布记录
@@ -82,7 +87,7 @@
 | `{series}` | 短剧目录名，ASCII slug：`^[a-z0-9][a-z0-9-]*$`；中文剧名写在 `series.md` |
 | `ep{NNN}` | 集号，至少 3 位补零：`ep001.md`；超过 999 集用 4 位 |
 
-`visual/`、`storyboards/`、`prompts/` 都是可选的：流水线在任何一步停下，项目都是完整的。`storyboards/` 与 `prompts/` 下的 `ep{NNN}` 沿用上表的补零规则，集号必须有同号的 `episodes/ep{NNN}.md`。
+`visual/`、`storyboards/`、`prompts/`、`production/` 都是可选的：流水线在任何一步停下，项目都是完整的。`storyboards/`、`prompts/` 与 `production/` 下的 `ep{NNN}` 沿用上表的补零规则，集号必须有同号的 `episodes/ep{NNN}.md`。
 
 相对 plan.md §5 只做了补充（appearances.md、style-guide.md、indexes/、drafts/、.fiction 下的三个文件、publish/），没有改名。
 
@@ -141,6 +146,8 @@
 | `drama/{series}/prompts/assets-image.md` | 每张资产参考图的槽位：对象、提示词、文件、状态 | 分镜帧图 |
 | `drama/{series}/prompts/ep{NNN}-image.md` | 该集需要出的分镜帧图提示词（首帧、尾帧） | 资产参考图 |
 | `drama/{series}/prompts/ep{NNN}-video.md` | 该集每段的视频提示词 | 画面设计的改动（回分镜改） |
+| `drama/{series}/production/ep{NNN}.md` | 该集每段 / 每镜的做法（代码、生成、静帧、实拍、素材、混合）、图层、成片段文件与状态 | 画面设计（去分镜）、提示词正文（去 `prompts/`）、素材的许可细节（去 `sources.md`） |
+| `drama/{series}/production/sources.md` | 每件外来素材的来源、许可、署名、改动、是否 AI 生成 | 自己写的代码和自己渲染的画面 |
 
 ### 4.1 按任务读取（最小必读集，按顺序）
 
@@ -156,6 +163,7 @@
 | 建 / 改视觉资产 | `series.md` → `characters.md`（主要人物）→ `visual/assets.md` → 已写剧本里出现的地点与道具 | `inventory.md`、`foreshadows.md`（要画的道具牵涉伏笔时）、`timeline.md` 与 `world-rules.md`（年代、器物制式） |
 | 画分镜（剧本 → 分镜） | 该集 `episodes/ep{NNN}.md` → `storyboard-check.mjs --brief` 输出 → `visual/assets.md` → `visual/continuity.md` | 上一集分镜的最后一段、出场人物的 `characters.md` 条目 |
 | 写图片 / 视频提示词 | 该集分镜 → `visual/assets.md` → `prompts/assets-image.md` → config `prompts.*` → 所用方言的方言卡（在 skill 的 references 里） | `visual/continuity.md` |
+| 定做法、出成片 | 该集分镜 → `visual/assets.md` → `production/ep{NNN}.md`（如已有）→ `production-check.mjs` 输出 | `prompts/ep{NNN}-video.md`（有“生成”的镜头时）、`production/sources.md`（用到外来素材时） |
 | 判断项目处在哪个阶段 | `status.mjs` 输出 → config `workflow.target` | 项目 `AGENTS.md` |
 
 ### 4.2 按事件写回
@@ -175,6 +183,8 @@
 | 分镜写完一集 | 该集分镜的 `状态`；有跨集延续的状态变化时，`visual/continuity.md` 加行 |
 | 已有分镜的那一集，剧本又改了 | 重跑 `storyboard-check.mjs`，先改分镜，再改受影响的提示词（顺序不能反） |
 | 参考图出图、选定、作废 | `prompts/assets-image.md` 对应 `REF` 的 `状态` 与 `文件` |
+| 某一镜的做法定下或改动；成片段做完 | `production/ep{NNN}.md` 对应块的 `做法`、`状态` 与 `文件` |
+| 引入一件外来素材（音乐、音效、字体、图片、模型、实拍素材） | 先在 `production/sources.md` 登记，再放进工程 |
 | 作者确认一批提示词；帧图或视频生成完成 | `prompts/ep{NNN}-image.md` / `ep{NNN}-video.md` 对应块的 `状态` 与 `文件` |
 
 ## 5. `bible/sources.md`：主写入口注册表
@@ -219,3 +229,5 @@
 | drama_ref_images | 资产参考图 | drama/{series}/prompts/assets-image.md | - | 写提示词 | 出图、选定、作废 | owner_only | - |
 | drama_image_prompts | 分镜帧图提示词 | drama/{series}/prompts/ | - | 写视频提示词 | 分镜改动后、确认或出图后 | owner_only | - |
 | drama_video_prompts | 视频提示词 | drama/{series}/prompts/ | - | 生成前确认 | 分镜改动后、确认或出片后 | owner_only | - |
+| drama_production | 逐镜做法与成片段 | drama/{series}/production/ep{NNN}.md | - | 定做法、合成 | 做法定下、成片段做完 | owner_only | - |
+| drama_materials | 外来素材与许可 | drama/{series}/production/sources.md | - | 引入素材、发布前 | 引入素材时 | owner_only | - |

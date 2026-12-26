@@ -30,7 +30,7 @@ metadata:
 
 查看书根是否已有 `## 本书口径`、`.fiction/config.json`、`bible/`、冻结清单或符合路径约定的章节。作者明确要求「更新冻结清单」，或收到任一兄弟 skill 转交的新增公开章事件时，直接走步骤 8，不重新初始化。
 
-项目是原创短剧、没有小说且终点为 `script`、`storyboard` 或 `prompts` 时，走原创短剧分支（新建走步骤 2 → 3 → 7，已有项目只补本分支缺项）。终点未定时在步骤 2 确认；已明确不写小说时跳过章长、日更与首卷范围。
+项目是原创短剧、没有小说且终点为 `script`、`storyboard`、`prompts` 或 `video` 时，走原创短剧分支（新建走步骤 2 → 3 → 7，已有项目只补本分支缺项）。终点未定时在步骤 2 确认；已明确不写小说时跳过章长、日更与首卷范围。
 
 其余情况，发现既有项目就先列缺项与已存在项，提供「仅补缺失文件」。选此项只执行步骤 3 的缺项创建：从现有配置、书规和可核实的章节路径取值，不重问已答项；不改任何已有文件，不导入、不重冻。若无缺项，报告无需改动。已有 `AGENTS.md` 缺本书口径、已有 `.gitignore` 缺忽略项等情况单列，等作者同意再局部补写。
 
@@ -51,11 +51,11 @@ metadata:
 | 书根产物 | 用法 |
 |---|---|
 | `AGENTS.md` | 渲染 [书规模板](assets/AGENTS.template.md)。将视角、年龄措辞、行为底线和平台意向写进 `## 本书口径`；终点、题材、章长和日更阈值以配置为准。 |
-| `.fiction/config.json` | 参照 [SB §8](references/formats/config.md) 和[配置示例](assets/config.example.json)，写入作者在问答中提供且偏离契约默认值的配置键（如 `book.title`、`book.genres`、`workflow.target`），默认键省略，无覆盖项时写 `{}`。终点未问时省略，读取为 `null`。不写平台意向到 `publish.platform`，初建不写任何 `publish.*`；参数由 `fiction-publish` 首次询问。未安装也保持未配置，不试发。 |
+| `.fiction/config.json` | 参照 [SB §8](references/formats/config.md) 和[配置示例](assets/config.example.json)，写入作者在问答中提供且偏离契约默认值的配置键（如 `book.title`、`book.genres`、`workflow.target`；成片帧率或尺寸不是 24、1080x1920 时加 `production.*`），默认键省略，无覆盖项时写 `{}`。终点未问时省略，读取为 `null`。不写平台意向到 `publish.platform`，初建不写任何 `publish.*`；参数由 `fiction-publish` 首次询问。未安装也保持未配置，不试发。 |
 | `bible/sources.md` | 原样复制[注册表模板](assets/bible/sources.md)的 [SB §5](references/formats/project.md) 默认行；保留 `{vol}`、`{ch}`、`{series}` 这类契约占位，不当成模板变量。不整表覆盖现有注册表。 |
 | `bible/` 其余基础文件 | 用 [bible 模板](assets/bible/)一对一生成 `canon.md`、`timeline.md`、`world-rules.md`、`style-guide.md`、`characters.md`、`character-dynamics.md`、`appearances.md`、`plot-outline.md`、`storylines.md`、`subplots.md`、`foreshadows.md`、`inventory.md`。按 [SB §6](references/formats/bible.md) 保留表头和字段名，不添示例数据行。没有专题或讨论材料时，不造 `indexes/*.md` 或 `drafts/*.md`；专题文件要先在 `sources.md` 登记。 |
 | 卷规划与卷摘要 | 新书渲染[卷规划模板](assets/bible/volumes/volume.template.md)到 `bible/volumes/1.md`、[卷摘要模板](assets/chapters/vol-info.template.md)到 `chapters/1/vol-info.md`；导入则为已确认的卷补缺项。卷名未定可写「待定」，新书正文状态写「未开写」。两个文件的范围按下段处理。 |
-| `.gitignore` | 无文件时用[忽略项模板](assets/gitignore.template.txt)；有文件且获准补行时，保留原内容，仅在尚无 `.fiction/story.db` 这一行时追加一次，注意与原末行分开。不创建数据库。 |
+| `.gitignore` | 无文件时用[忽略项模板](assets/gitignore.template.txt)；有文件且获准补行时，保留原内容，逐行比对模板，只追加还没有的行，注意与原末行分开。成片段目录 `clips/` 默认忽略，因为体积大；作者想进仓库就删掉那一行并先配好 Git LFS。不创建数据库。 |
 
 卷范围按 [SB §7.4–§7.5](references/formats/chapter.md) 填 `N-M`，不填 `-` 或 `?`。新书无已确认范围时，前置清单列出 `1-1` 作为建议初值（若作者指定从第 0 章开始，用 `0-0`），随问答确认；只占起始章，不代表已定卷长，不加规划表数据行，标注由 `fiction-planner` 调整。补缺项时优先沿用现有有效卷范围；导入没有范围时把该卷已确认映射的首末章作为建议范围，请作者确认，不把收录跨度当成已定规划或已发布范围。
 

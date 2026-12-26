@@ -55,6 +55,11 @@
 │       ├── assets-image.md      # 资产参考图槽位与提示词（§9.7）
 │       ├── ep{NNN}-image.md     # 该集分镜帧图提示词（§9.7）
 │       └── ep{NNN}-video.md     # 该集视频提示词（§9.7）
+│   └── production/
+│       ├── ep{NNN}.md           # 制作单：逐段 / 逐镜用什么做法出画面（§9.10）
+│       ├── sources.md           # 外来素材与许可台账（§9.11）
+│       ├── clips/ep{NNN}/       # 各镜成片段，作者或工具放；文件名不限
+│       └── kit/                 # 可选：从 fiction-video 模板复制来的渲染与合成工程
 └── publish/
     ├── blurb.md                 # 书名、简介、标签、宣传语等对外文案（按正文标准 lint）
     └── log.csv                  # fiction-publish 的发布记录
@@ -70,7 +75,7 @@
 | `{series}` | 短剧目录名，ASCII slug：`^[a-z0-9][a-z0-9-]*$`；中文剧名写在 `series.md` |
 | `ep{NNN}` | 集号，至少 3 位补零：`ep001.md`；超过 999 集用 4 位 |
 
-`visual/`、`storyboards/`、`prompts/` 都是可选的：流水线在任何一步停下，项目都是完整的。`storyboards/` 与 `prompts/` 下的 `ep{NNN}` 沿用上表的补零规则，集号必须有同号的 `episodes/ep{NNN}.md`。
+`visual/`、`storyboards/`、`prompts/`、`production/` 都是可选的：流水线在任何一步停下，项目都是完整的。`storyboards/`、`prompts/` 与 `production/` 下的 `ep{NNN}` 沿用上表的补零规则，集号必须有同号的 `episodes/ep{NNN}.md`。
 
 相对 plan.md §5 只做了补充（appearances.md、style-guide.md、indexes/、drafts/、.fiction 下的三个文件、publish/），没有改名。
 
@@ -129,6 +134,8 @@
 | `drama/{series}/prompts/assets-image.md` | 每张资产参考图的槽位：对象、提示词、文件、状态 | 分镜帧图 |
 | `drama/{series}/prompts/ep{NNN}-image.md` | 该集需要出的分镜帧图提示词（首帧、尾帧） | 资产参考图 |
 | `drama/{series}/prompts/ep{NNN}-video.md` | 该集每段的视频提示词 | 画面设计的改动（回分镜改） |
+| `drama/{series}/production/ep{NNN}.md` | 该集每段 / 每镜的做法（代码、生成、静帧、实拍、素材、混合）、图层、成片段文件与状态 | 画面设计（去分镜）、提示词正文（去 `prompts/`）、素材的许可细节（去 `sources.md`） |
+| `drama/{series}/production/sources.md` | 每件外来素材的来源、许可、署名、改动、是否 AI 生成 | 自己写的代码和自己渲染的画面 |
 
 ### 4.1 按任务读取（最小必读集，按顺序）
 
@@ -144,6 +151,7 @@
 | 建 / 改视觉资产 | `series.md` → `characters.md`（主要人物）→ `visual/assets.md` → 已写剧本里出现的地点与道具 | `inventory.md`、`foreshadows.md`（要画的道具牵涉伏笔时）、`timeline.md` 与 `world-rules.md`（年代、器物制式） |
 | 画分镜（剧本 → 分镜） | 该集 `episodes/ep{NNN}.md` → `storyboard-check.mjs --brief` 输出 → `visual/assets.md` → `visual/continuity.md` | 上一集分镜的最后一段、出场人物的 `characters.md` 条目 |
 | 写图片 / 视频提示词 | 该集分镜 → `visual/assets.md` → `prompts/assets-image.md` → config `prompts.*` → 所用方言的方言卡（在 skill 的 references 里） | `visual/continuity.md` |
+| 定做法、出成片 | 该集分镜 → `visual/assets.md` → `production/ep{NNN}.md`（如已有）→ `production-check.mjs` 输出 | `prompts/ep{NNN}-video.md`（有“生成”的镜头时）、`production/sources.md`（用到外来素材时） |
 | 判断项目处在哪个阶段 | `status.mjs` 输出 → config `workflow.target` | 项目 `AGENTS.md` |
 
 ### 4.2 按事件写回
@@ -163,6 +171,8 @@
 | 分镜写完一集 | 该集分镜的 `状态`；有跨集延续的状态变化时，`visual/continuity.md` 加行 |
 | 已有分镜的那一集，剧本又改了 | 重跑 `storyboard-check.mjs`，先改分镜，再改受影响的提示词（顺序不能反） |
 | 参考图出图、选定、作废 | `prompts/assets-image.md` 对应 `REF` 的 `状态` 与 `文件` |
+| 某一镜的做法定下或改动；成片段做完 | `production/ep{NNN}.md` 对应块的 `做法`、`状态` 与 `文件` |
+| 引入一件外来素材（音乐、音效、字体、图片、模型、实拍素材） | 先在 `production/sources.md` 登记，再放进工程 |
 | 作者确认一批提示词；帧图或视频生成完成 | `prompts/ep{NNN}-image.md` / `ep{NNN}-video.md` 对应块的 `状态` 与 `文件` |
 
 ## 5. `bible/sources.md`：主写入口注册表
@@ -207,6 +217,8 @@
 | drama_ref_images | 资产参考图 | drama/{series}/prompts/assets-image.md | - | 写提示词 | 出图、选定、作废 | owner_only | - |
 | drama_image_prompts | 分镜帧图提示词 | drama/{series}/prompts/ | - | 写视频提示词 | 分镜改动后、确认或出图后 | owner_only | - |
 | drama_video_prompts | 视频提示词 | drama/{series}/prompts/ | - | 生成前确认 | 分镜改动后、确认或出片后 | owner_only | - |
+| drama_production | 逐镜做法与成片段 | drama/{series}/production/ep{NNN}.md | - | 定做法、合成 | 做法定下、成片段做完 | owner_only | - |
+| drama_materials | 外来素材与许可 | drama/{series}/production/sources.md | - | 引入素材、发布前 | 引入素材时 | owner_only | - |
 
 ## 6. 机读格式
 
@@ -600,7 +612,9 @@ UTF-8 JSON。加载规则：与下方默认值深合并（对象递归合并，�
 | `prompts.video.max_chars` | int\|null | `1500` | prompt-check | 视频提示词长度提示线（suggest）；`null` 不查 |
 | `prompts.dialogue_check` | bool | `true` | prompt-check | 视频提示词必须原样包含该段的台词；后期配音的项目设为 `false` |
 | `prompts.dialects` | {id: {max_chars?, max_seconds?, max_refs?, forbid?, confirmed_at?}} | `{}` | prompt-check | 各方言的机检参数，见 §9.8 |
-| `workflow.target` | "novel"\|"script"\|"storyboard"\|"prompts"\|null | `null` | workflow、status | 作者选的流水线终点；`null` 表示还没问过 |
+| `production.fps` | int | `24` | production-check、video | 成片帧率；制作单的 `帧率` 可按集覆盖 |
+| `production.size` | string | `"1080x1920"` | production-check、video | 成片尺寸，`^\d+x\d+$`，宽高都为偶数；制作单的 `尺寸` 可按集覆盖 |
+| `workflow.target` | "novel"\|"script"\|"storyboard"\|"prompts"\|"video"\|null | `null` | workflow、status | 作者选的流水线终点；`null` 表示还没问过 |
 
 `publish.*` 全部默认 `null`，含义是“首次使用时询问作者，确认后写回 config 并填 `confirmed_at`”。skill 不得自带任何个人发布参数作默认值。
 
@@ -1024,6 +1038,100 @@ UTF-8 JSON。加载规则：与下方默认值深合并（对象递归合并，�
 
 画面文字有没有换个说法把真相写出来（照片背面的字、反派的正脸、道具的暗格），构图是否需要背影、遮挡、逆光来藏，都属于模型判断；拿不准时问作者。
 
+### 9.10 制作单 `production/ep{NNN}.md`
+
+分镜定了“拍什么、怎么拍”，制作单定“**这一镜用什么办法做出来**”。同一集里可以混用多种做法，一镜之内也可以叠几层。制作单不改镜头设计，也不抄提示词。
+
+````markdown
+# 第3集制作单
+
+- 状态：初稿
+- 帧率：24
+- 尺寸：1080x1920
+
+## SEG01
+- 做法：生成
+- 理由：两个人物对话，要表情和口型
+- 状态：草稿
+
+## SH001
+- 做法：混合
+- 图层：背景=生成、座钟=代码
+- 工具：Blender 5.3、FFmpeg
+- 理由：指针必须停在三点十分，每次出现都要一样
+- 状态：已出
+- 文件：production/clips/ep003/SH001.mp4
+
+## SH004
+- 做法：代码
+- 工具：Blender 5.3
+- 素材：MAT001
+- 状态：草稿
+````
+
+| 元素 | 规则 |
+|---|---|
+| 标题行 | 第 1 行 `^# 第(\d+)集制作单$`，数字等于文件集号，且有同号的分镜文件 |
+| 元数据块 | `状态`（初稿 / 修改 / 定稿，同 §9.6）、`帧率`（正整数，缺省取 `production.fps`）、`尺寸`（`^\d+x\d+$`，宽高为偶数，缺省取 `production.size`） |
+| 块标题 | `^## (SEG\d{2,}[a-z]?|SH\d{3,}[a-z]?)$`，必须是该集分镜里有的段号或镜号；未作废的块在文件内唯一 |
+| 覆盖关系 | `SH` 块只管这一镜；`SEG` 块管该段里没有单独 `SH` 块的所有镜头。每一镜最终由恰好一个未作废的块负责 |
+
+| 键 | 必填 | 格式 |
+|---|---|---|
+| 做法 | 是 | 闭集，见下表 |
+| 图层 | 做法为混合时必填 | 列表，每项 `层名=做法`，从最底层到最上层，至少两项；这里的做法不能再是混合。层名会用作文件名：1–24 个码点，只含文字、数字、`-`、`_`，不以 `-` 开头 |
+| 工具 | 否 | 自由文本：软件、模型及版本 |
+| 理由 | 否 | 自由文本：为什么这样做。做法与该段默认不同的 `SH` 块应当写 |
+| 素材 | 否 | 列表，项为 `sources.md` 里的 `MAT` 号 |
+| 状态 | 否 | 草稿 `draft`（默认）/ 已确认 `approved`（作者同意开始正式渲染或生成）/ 已出 `done` / 作废 `void` |
+| 文件 | 状态为已出时必填 | 成片段路径，相对 `drama/{series}/`，文件必须存在。`SEG` 块的文件按分镜顺序连着放它负责的各镜 |
+| 备注 | 否 | 自由文本 |
+
+| 做法 | ASCII | 含义 | 适合 |
+|---|---|---|---|
+| 代码 | `code` | 用脚本搭场景、逐帧渲染或绘制（Blender、画布、FFmpeg 滤镜等） | 机械、器物、建筑、地图、界面、数据、字幕与片头；要精确、要反复改 |
+| 生成 | `gen` | 用生视频模型出片，提示词在 `prompts/ep{NNN}-video.md` | 人物表演、自然现象、复杂材质的即兴运动 |
+| 静帧 | `still` | 一张图加推拉、平移或视差 | 空镜、回忆、信物、节奏停顿 |
+| 实拍 | `live` | 作者自己拍 | 手部、真实道具、真实场所 |
+| 素材 | `stock` | 用现成的视频或图片 | 通用空镜、历史影像；许可要能用 |
+| 混合 | `hybrid` | 同一镜叠两层以上不同来源 | 一部分要准、一部分要活 |
+
+派生规则（由 `production-check.mjs` 计算）：
+
+- **镜头帧区间**：按分镜顺序累加时长（秒），`起帧 = round(累计起点秒 × 帧率)`，`止帧 = round(累计终点秒 × 帧率)`，左闭右开，从 0 计。先累加再取整，误差不会逐镜累积。每一镜至少要有 1 帧，时长短到取整后为 0 帧的镜头是错误。
+- **混合镜的单层文件**：制作单只登记合成后的成片段。各层自己的文件按约定放 `production/clips/ep{NNN}/layers/{镜号}/{层名}.*`，层名与 `图层` 一致；脚本不检查，由合成工具读取。
+- **段文件内偏移**：`SEG` 块负责的镜头按顺序排，每一镜在文件里的起点 = 前面各镜帧数之和。
+- 画面、声音、字幕都从这张时间表取数，不在别处另写时长。改节奏先改分镜的镜头时长，再重新导出。
+
+### 9.11 素材台账 `production/sources.md`
+
+凡是不是自己写的代码、自己渲染或自己拍摄的东西，都先登记再使用。发布前靠它核对署名与披露。
+
+````markdown
+# 素材台账
+
+## MAT001
+- 类型：音效
+- 名称：老座钟走时
+- 来源：https://example.org/clock-ticking
+- 许可：CC BY 4.0
+- 署名：Jane Doe
+- 改动：截取 3 秒，降噪
+- 获取日期：2026-12-26
+- AI 生成：否
+- 文件：production/audio/clock.wav
+````
+
+| 键 | 必填 | 格式 |
+|---|---|---|
+| 类型 | 是 | 自由文本：音乐、音效、配音、图片、视频、字体、3D 模型、贴图…… |
+| 来源 | 是 | URL，或 `自有`（作者自己的旧作、委托作品）/ 生成工具名与版本 |
+| 许可 | 是 | 许可名称或条款要点；没查清写 `待核`，脚本会一直提示 |
+| 署名 | 许可要求时必填 | 自由文本 |
+| 名称、改动、获取日期、AI 生成、文件 | 否 | `AI 生成` 为 `是` / `否`，缺省视为没写 |
+
+块标题 `^## (MAT\d{3,})$`，文件内唯一。许可是否真的允许这样用，由作者对照原文判断。
+
 ## 10. story-db 映射（可选 skill `fiction-story-db`）
 
 数据库 `.fiction/story.db`（`node:sqlite`），是派生索引：只存“在哪里、什么状态、关联什么”，正文内容永远在 Markdown。可随时删除重建；是否提交进 git 由作者决定（fiction-init 默认写进 `.gitignore`）。写操作（如“记录本章出场”）必须先改 Markdown，再重建或增量更新索引。所有表都带 `source_file`（相对书根）与 `source_line`（1 起）。
@@ -1049,7 +1157,7 @@ UTF-8 JSON。加载规则：与下方默认值深合并（对象递归合并，�
 
 与来源 schema 的差异：伏笔 ID 改为字符串 `F001`（来源是自增整数，无法在 Markdown 里引用）；`character_meta` 并入 `characters`；去掉 `source_registry.domain`（由 `key` 承担）；新增 `subplot_steps`、`relationship_changes`、`timeline_anchors`、`chapters` 和短剧两表；出场类型去掉 `indirect`（并入 `mentioned`）。
 
-`drama/{series}/visual/`、`storyboards/`、`prompts/` 不进索引：这些文件按集读取，量小，直接读 Markdown；`status.mjs` 负责汇总进度。
+`drama/{series}/visual/`、`storyboards/`、`prompts/`、`production/` 不进索引：这些文件按集读取，量小，直接读 Markdown；`status.mjs` 负责汇总进度。
 
 ## 11. 变更
 
@@ -1061,3 +1169,4 @@ UTF-8 JSON。加载规则：与下方默认值深合并（对象递归合并，�
 |---|---|---|
 | 2026-11-21 | T1.b：新增 §9.4–§9.9（视觉资产、连戏状态、分镜、提示词、方言、防剧透）；§2、§3、§4、§5、§6.1、§8 各有新增行 | 纯新增，`spec_version` 仍为 1；已有项目与已有文件不需要任何改动 |
 | 2026-11-21 | D-07：`drama.paywall.first_at` 可为 `null`（不设付费卡点） | 纯新增，`spec_version` 仍为 1 |
+| 2026-12-26 | D-13：新增 §9.10、§9.11（制作单、素材台账）；§2、§4、§5、§8 各有新增行；`workflow.target` 增加 `video` | 纯新增，`spec_version` 仍为 1；已有项目与已有文件不需要任何改动 |

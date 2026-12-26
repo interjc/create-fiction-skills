@@ -1,0 +1,4 @@
+# 2026-12-26 在 Python 3.14.7 上实测过的版本。Blender 用它自带的 Python，不需要这些。
+numpy==2.5.5
+OpenEXR==3.5.5
+pillow==13.0.0

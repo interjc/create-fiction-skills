@@ -3,11 +3,12 @@ import path from 'node:path';
 import { directMain, finding, runCli, sortFindings } from './cli.mjs';
 import { requireConfig } from './config.mjs';
 import { parseEpisode, parseSeries } from './drama.mjs';
+import { parseProduction } from './production.mjs';
 import { entries, listChapters, parseRanges, selectCanonical } from './project.mjs';
 import { episodeFileNumber, episodeFilename, parsePromptFile, parseStoryboard, parseVisualAssets } from './visual.mjs';
 import { filesIn, readParsed } from './visual-project.mjs';
 
-const STAGES = ['empty', 'bible', 'novel', 'script', 'storyboard', 'prompts'];
+const STAGES = ['empty', 'bible', 'novel', 'script', 'storyboard', 'prompts', 'video'];
 const episodeRule = new Set(['ep-title', 'ep-meta', 'scene-header', 'bad-line']);
 
 function hasBible(root, dir = 'bible') {
@@ -62,6 +63,7 @@ function seriesStatus(root, series, config, warnings) {
     ['storyboards', 'storyboard', '', 'storyboard', parseStoryboard],
     ['prompts', 'image', '-image', 'prompts', parsePromptFile, promptOpts],
     ['prompts', 'video', '-video', 'prompts', parsePromptFile, promptOpts],
+    ['production', 'production', '', 'video', parseProduction, config.production],
   ];
   const episodes = new Map();
   let stage = null;
@@ -73,13 +75,14 @@ function seriesStatus(root, series, config, warnings) {
       const episode = episodeFileNumber(file, suffix);
       const doc = read(file, parser, options, rules);
       if (episode === null) continue;
-      if (!episodes.has(episode)) episodes.set(episode, { episode, script: null, storyboard: null, image: null, video: null });
+      if (!episodes.has(episode)) episodes.set(episode, { episode, script: null, storyboard: null, image: null, video: null, production: null });
       if (file !== `${dir}/${episodeFilename(episode, suffix)}`) continue;
       const item = doc.items[0];
       if (key === 'script' && item?.status === null) {
         warnings.push(finding('status-parse', file, '剧本状态非法或重复'));
       }
-      episodes.get(episode)[key] = suffix ? promptStatus(doc.items) : item?.status ?? null;
+      episodes.get(episode)[key] = suffix ? promptStatus(doc.items)
+        : key === 'production' ? promptStatus(item?.blocks ?? []) : item?.status ?? null;
     }
   }
   return { series, title: meta?.title ?? null, total: meta?.total ?? null, stage, assets,
@@ -108,9 +111,9 @@ function render({ target, stage, novel, series, warnings }) {
   for (const item of series) {
     lines.push('', `### ${item.title ?? item.series}（${item.stage ?? '未开始'}；总集数 ${item.total ?? '未设定'}）`,
       `视觉资产：${item.assets ? '已建' : '未建'}；参考图：已出 ${item.refs.done}/${item.refs.total}。`, '',
-      '| 集 | 剧本 | 分镜 | 图片提示词 | 视频提示词 |', '|---|---|---|---|---|');
+      '| 集 | 剧本 | 分镜 | 图片提示词 | 视频提示词 | 制作单 |', '|---|---|---|---|---|---|');
     for (const row of item.episodes) {
-      lines.push(`| ${row.episode} | ${status(row.script)} | ${status(row.storyboard)} | ${prompt(row.image)} | ${prompt(row.video)} |`);
+      lines.push(`| ${row.episode} | ${status(row.script)} | ${status(row.storyboard)} | ${prompt(row.image)} | ${prompt(row.video)} | ${prompt(row.production)} |`);
     }
   }
   if (warnings.length) lines.push('', '解析提醒：', ...warnings.map(warning => `- ${warning}`));

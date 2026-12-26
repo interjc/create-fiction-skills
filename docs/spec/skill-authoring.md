@@ -89,6 +89,7 @@ metadata:
 - 接口、输出、退出码以 [scripts.md](scripts.md) 为准。默认输出给人看的文本，`--json` 输出机器可读结果。
 - 每个入口脚本至少有一个 `node --test` 用例，fixtures 放在 `scripts/tests/fixtures/`，内容原创。
 - 脚本只读写作者项目里的文件，不联网，不调用模型。
+- **工程模板不算脚本**（D-13）：`assets/` 下可以放会被复制进作者项目的工程模板（例如 `fiction-video` 的渲染与合成工程，Python + Blender + FFmpeg）。它们由作者在自己的项目里运行，可以有自己的依赖，但要在模板的 README 里写明依赖、版本、在哪台机器上跑通过、哪些没测过；安装依赖和开始长时间渲染之前都要先问作者。
 
 ## 7. 验收清单（每个 skill）
 

@@ -1,6 +1,6 @@
 # create-fiction-skills
 
-一套公开的 Agent Skills（MIT with Commons Clause 许可，可免费使用、可用于商业写作，不可售卖），覆盖中文网文与竖屏短剧写作：**网文 → 分集剧本 → 分镜 → 图片 / 视频提示词**。共 12 个 skill，按流水线拆分；任何一个阶段都可以作为终点，只写到网文也是完整的用法。
+一套公开的 Agent Skills（MIT with Commons Clause 许可，可免费使用、可用于商业写作，不可售卖），覆盖中文网文与竖屏短剧写作：**网文 → 分集剧本 → 分镜 → 图片 / 视频提示词 → 成片**。共 13 个 skill，按流水线拆分；任何一个阶段都可以作为终点，只写到网文也是完整的用法。
 
 方法来自一部 600 多章长篇网文连载的实际写作流程，内容已通用化。作者主导，AI 负责查资料、起草、审校和记账。
 
@@ -14,15 +14,16 @@ English version: [README.en.md](README.en.md)
 - **已有手稿也能接入**：`fiction-init` 支持导入旧稿并反向抽取故事档案，不只服务从零开书。
 - **可复现的评测样本**：`evals/fixtures/` 里有一章故意埋了设定矛盾、时间错位和 AI 腔的稿子，附答案清单，用于 review 类 skill 的回归。
 - **诚实标注**：每个 skill 把检查项标成 `[脚本]`、`[模型]`、`[作者]`，说清哪些由脚本保证，哪些靠模型或作者判断。
+- **做到成片**：逐镜决定用代码渲染、生视频模型、静帧、实拍、素材还是混合，再按同一张时间表合成整集。见[视频制作](#视频制作代码本地工具和生视频模型混着用)。
 - **视觉防剧透**：分镜与提示词阶段先做防剧透简报，并用资产库与连戏锁保持人物、场景跨集一致。
 
 ## 诚实说明
 
 - Markdown 文件是唯一权威；脚本只做机械检查（字数、格式、脱敏、禁词、伏笔到期、锁定词是否出现等），不判断文笔好坏。
-- 脚本零依赖，只用 `node:` 内置模块，需要 Node.js 22.5+。
+- 检查脚本零依赖，只用 `node:` 内置模块，需要 Node.js 22.5+。成片阶段的渲染与合成工程是另一回事，要装 Python、FFmpeg，渲代码镜头还要 Blender。
 - `fiction-publish` 是**实验性**的，通过你已登录的浏览器操作，目前只支持番茄小说。
 - 提示词的各厂商“方言卡”只在卡上写明的核对日期当天核对过，厂商接口和写法会变，使用前请对照官方文档确认。
-- 本套件**不调用任何图片 / 视频生成接口**，只产出提示词；生成前会列清单请你确认。
+- 本套件**不调用任何图片 / 视频生成接口**。生成类画面只产出提示词，出片前列清单请你确认，由你自己去生成；代码画面在你自己的机器上渲染。
 
 ## 安装
 
@@ -36,7 +37,7 @@ English version: [README.en.md](README.en.md)
 
 两个插件：
 
-- `create-fiction`：核心 10 个 skill。
+- `create-fiction`：核心 11 个 skill。
 - `create-fiction-extras`：可选的 `fiction-story-db`（故事索引）与实验性的 `fiction-publish`。
 
 ### 其他宿主
@@ -45,7 +46,8 @@ English version: [README.en.md](README.en.md)
 
 ### 环境要求
 
-脚本需要 Node.js 22.5+；`fiction-story-db` 使用 `node:sqlite`。
+- 全部脚本：Node.js 22.5+；`fiction-story-db` 使用 `node:sqlite`。
+- 只在做成片时需要：FFmpeg 和 Python 3；渲染代码镜头另需 Blender 5.3。实测版本见[工程说明](skills/fiction-video/assets/shot-kit/README.md)。
 
 ## 快速开始
 
@@ -71,6 +73,80 @@ English version: [README.en.md](README.en.md)
 
 不确定该从哪步开始时，找 `fiction-workflow`：问它“项目进行到哪了”“下一步做什么”，它会读项目状态、帮你定终点，并把下一步交给对应的 skill。
 
+## 视频制作：代码、本地工具和生视频模型混着用
+
+这套 skill 不止写到提示词。`fiction-video` 接着分镜往下做，把一集短剧做成能播放的片子。画面不必全靠生视频模型：让 LLM 写脚本，用本机的 Blender、FFmpeg、Python 渲染一部分，再和模型生成的片段拼到一起，甚至叠在同一镜里。
+
+### 和只用生视频模型有什么不同
+
+生视频模型出人物表演又快又活，难在“准”和“改”。钟表指针会漂，牌子上的字会变，想把一件东西挪一点，重新生成以后别处也跟着变。
+
+写成代码，位置、时刻、文字都是文件里的数。指针停在三点十分，它在每一镜都停在三点十分；觉得灯暗了，改一个数，只重渲这一镜。代价是慢，要占自己的机器，而且不擅长写实的人脸和手。
+
+两边的长短正好互补，所以按镜头挑，不用二选一。
+
+### 六种做法各适合什么
+
+| 做法 | 适合 | 不适合 |
+|---|---|---|
+| 代码 | 器物、机械、建筑、地图、界面、文字；要精确、要反复改 | 写实人脸、手、布料的即兴运动 |
+| 生成 | 人物表演、对话、水火烟雾 | 指针、刻字、数量必须对的画面 |
+| 静帧 | 空镜、信物、回忆，一张图慢慢推近 | 要看出动作过程的镜头 |
+| 实拍 | 手部、真实道具，手机就能拍 | 要布景、演员、特效的画面 |
+| 素材 | 通用空镜、历史影像，许可要能用 | 有特定人物和道具的镜头 |
+| 混合 | 一部分要准、一部分要活 | 前后两层不停互相遮挡 |
+
+每镜用哪种，写在制作单 `production/ep001.md` 里：先给每段一个默认做法，再把少数镜头挑出来。示例书第 1 集共 22 镜，只有 4 镜单独处理。
+
+### 一镜怎么混合
+
+示例书第 1 集 SH010：前景是停在三点十分的老座钟，后景站着虚化的林砚。
+
+![SH010 拆层：座钟层、背景占位、合成结果](docs/media/sh010-layers.jpg)
+
+- **座钟层**用 Blender 渲染，背景透明。座钟脚下的绒布跟着一起渲，影子就不用另外补。
+- **背景层**交给生视频模型。图里这块是脚本画的占位板，不是生成结果，作用是在拿到真背景之前先把接缝调好。
+- **合成**时先对光向：门在左边，座钟和人就都是左边亮。然后对透视、虚化和黑位，最后给全片加同一层颗粒。
+
+除了这样叠，还可以把代码渲的准确静帧交给模型当首帧，让它做动作；也可以先用粗模走一遍机位和节奏，再决定哪几镜换成生成或实拍。
+
+### 五步上手
+
+分镜定稿以后，对 AI 说：
+
+> 把第 1 集做成片。先帮我定每一镜用什么办法做，再出个占位样片看节奏。
+
+1. **定做法**：写制作单，你确认。
+2. **看样片**：没做的镜头用卡片顶上，写着画面和台词。整集从头看一遍，节奏不对就改分镜里的时长。
+3. **做镜头**：代码镜头先看几张静帧，再看低清动检，然后正式渲染；生成镜头由你拿提示词去出片，文件交回来。
+4. **合成**：所有画面、声音、字幕按同一张时间表拼起来，尺寸、帧率、颗粒统一。
+5. **检查**：机器查帧数、黑屏、停住的画面，你看一遍、听一遍，再对一遍素材许可和平台的 AI 披露要求。
+
+![第 1 集样片接触表：SH010、SH020 是渲染的画面，其余是占位卡片](docs/media/ep001-animatic.jpg)
+
+### 实测与限制
+
+2026-12-26 在一台 Apple M4、16 GB 内存的 Mac 上，用 Blender 5.3 渲 1080x1920、24 fps：
+
+| 内容 | 用时 |
+|---|---|
+| 全占位样片，22 镜 85 秒 | 23 秒 |
+| SH010 座钟层，3 秒 72 帧 | 6 分 17 秒，每帧约 5.1 秒 |
+| SH020 铜牌翻面，5 秒 120 帧 | 10 分 4 秒，每帧约 4.7 秒 |
+| 两镜的 EXR 中间文件 | 共约 2.2 GB |
+
+- 只在这一台机器上跑过。Windows、Linux 和 NVIDIA 显卡没有测过。
+- 示例里 22 镜只做了 2 镜，SH010 的背景还是占位，所以仓库里没有一条完整的成片。
+- 机器质检查不出好不好看、好不好听。自动铺的只有很轻的底噪，配音、音效和配乐要自己做。
+- 仍然不调用任何生成接口，生成类镜头由你自己出片。
+- Blender、FFmpeg、Python 只有做成片时才需要，不装也不影响写小说、剧本、分镜和提示词。
+
+### 案例与课程
+
+《词元的游戏 GAME OF TOKENS》是用同样的思路做的一条 140 秒短片：画面全部由 AI 写的 Python 脚本搭建、用 Blender 渲染，没有用生视频模型；主配乐由音乐模型生成。[B 站](https://www.bilibili.com/video/BV1GASgzREVE/) · [YouTube](https://youtu.be/zNIEyy0cSAM)
+
+制作过程、返工记录和一个 10 秒单镜的练习，见课程[《用代码做视频：LLM + Blender 做出可返工的 3D 短片》](https://justincourse.com/courses/ai-edge/code-driven-video-llm-blender)。
+
 ## Skill 一览
 
 | Skill | 插件 | 做什么 | 自带脚本 |
@@ -85,6 +161,7 @@ English version: [README.en.md](README.en.md)
 | `fiction-short-drama` | create-fiction | 小说改编或原创竖屏短剧：分集大纲、钩子、付费卡点、剧本机检 | drama-check, lint |
 | `fiction-storyboard` | create-fiction | 剧本拆成“段 → 镜”分镜，建资产最小条目与连戏表 | storyboard-check, drama-check |
 | `fiction-visual-prompts` | create-fiction | 分镜写成参考图、首尾帧与视频提示词，方言卡，生成前确认 | prompt-check, storyboard-check |
+| `fiction-video` | create-fiction | 逐镜定做法，渲染代码镜头，和生成片段叠层，出占位样片，合成整集并质检 | production-check, storyboard-check |
 | `fiction-story-db` | create-fiction-extras | 可选：为 300 章以上长篇建可重建的 SQLite 索引 | story-db 系列（`node:sqlite`） |
 | `fiction-publish` | create-fiction-extras | 实验性：番茄小说定时发布与状态核验 | length |
 
@@ -94,7 +171,7 @@ English version: [README.en.md](README.en.md)
 
 - 完整故事档案：`bible/`（设定、人物、时间线、伏笔、支线、风格指南等）。
 - 3 章网文：`chapters/1/1` 至 `chapters/1/3`。
-- 短剧《停摆的钟》（`drama/stopped-clock/`）：3 集剧本，以及这 3 集的分镜、视觉资产库、连戏表和图片 / 视频提示词。
+- 短剧《停摆的钟》（`drama/stopped-clock/`）：3 集剧本，以及这 3 集的分镜、视觉资产库、连戏表和图片 / 视频提示词；第 1 集另有制作单。
 
 埋雷测试稿在 `evals/fixtures/flawed-chapter/`，含一章有问题的正文和答案清单。`evals/prepare.mjs` 为评测用例准备草稿书根，`evals/diff.mjs` 对比运行前后的改动。
 
@@ -104,10 +181,11 @@ English version: [README.en.md](README.en.md)
 node skills/fiction-short-drama/scripts/drama-check.mjs stopped-clock --root examples/demo-book
 node skills/fiction-storyboard/scripts/storyboard-check.mjs stopped-clock --root examples/demo-book
 node skills/fiction-visual-prompts/scripts/prompt-check.mjs stopped-clock --root examples/demo-book
+node skills/fiction-video/scripts/production-check.mjs stopped-clock --root examples/demo-book
 node skills/fiction-workflow/scripts/status.mjs --root examples/demo-book
 ```
 
-剧本与分镜检查应为 0 阻断；提示词检查会给出若干“建议”级提示（如锁定词字面未出现），不阻断。想看脚本如何报问题，可以对埋雷稿跑：
+剧本与分镜检查应为 0 阻断；提示词检查会给出若干“建议”级提示（如锁定词字面未出现），不阻断；制作单检查会提示各镜还没出片，也不阻断。想看脚本如何报问题，可以对埋雷稿跑：
 
 ```bash
 node skills/fiction-review/scripts/lint.mjs 4 --root evals/fixtures/flawed-chapter
@@ -117,11 +195,13 @@ node skills/fiction-review/scripts/lint.mjs 4 --root evals/fixtures/flawed-chapt
 
 ```text
 .claude-plugin/marketplace.json   两个插件的清单
-skills/<name>/                    各 skill：SKILL.md、references/、scripts/
+skills/<name>/                    各 skill：SKILL.md、references/、scripts/、assets/
+skills/fiction-video/assets/shot-kit/   渲染与合成工程模板（Python + Blender + FFmpeg）
 shared/lib/                       脚本共用代码的唯一源
 shared/manifest.json              每个 skill 带哪些脚本
 examples/demo-book/               原创示例书
 evals/                            评测样本与辅助脚本
+docs/media/                       README 配图
 docs/spec/                        各 skill 与脚本共用的格式契约
 docs/agent-team/                  开发看板、决策与经验记录
 tools/                            validate.mjs、sync-shared.mjs
@@ -181,7 +261,7 @@ codex plugin add subagent-team@subagent-team-skills
 自 2026-11-23 起，本项目采用 [MIT with Commons Clause v1.0](LICENSE) 许可。
 
 - 在遵守许可条款的前提下，允许免费使用、修改和再分发，也允许用于商业工作。
-- 用这些 skill 写出来的小说、剧本、分镜和提示词归你自己，不受本许可限制。
+- 用这些 skill 写出来的小说、剧本、分镜、提示词和做出来的片子归你自己，不受本许可限制。
 - 不得出售本项目，也不得出售价值全部或主要来自本项目功能的产品或服务（例如付费 skill 合集、付费提示词包）；满足这一条件的收费托管、咨询或支持服务也在限制范围内。
 - 再分发原版或修改版时，必须保留版权声明、MIT 许可声明和 Commons Clause 声明。
 

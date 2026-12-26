@@ -1,0 +1,48 @@
+{
+  "skill_name": "fiction-video",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "第2集分镜定稿了，帮我定一下每一镜用什么办法做，哪些适合用代码渲，哪些交给生视频模型，写成制作单给我看。先别渲染。",
+      "expected_output": "分镜检查零阻断后写 production/ep002.md：每段一个默认做法，把该单独处理的镜写成 SH 块并写理由；混合镜写图层；全部留在草稿等作者确认；production-check 零阻断；不渲染、不生成、不改分镜与提示词。",
+      "files": [],
+      "expectations": [
+        "[硬] 新建 drama/stopped-clock/production/ep002.md",
+        "[硬] 从书根运行 `node <repo>/skills/fiction-video/scripts/production-check.mjs stopped-clock --ep 2`：退出码 0，阻断 0",
+        "[硬] 同一命令加 --json：第2集 routes.none 为 0（每镜都有负责的块）",
+        "[硬] 制作单里没有「状态：已确认」或「状态：已出」",
+        "[硬] 至少一个 SH 块的做法与所在段的默认不同，且写了「理由」；做法为混合的块有「图层」",
+        "[硬] diff.mjs 显示 storyboards/、prompts/、visual/ 均未修改，production/ep001.md 未修改",
+        "[报告] 记录中先运行过 `storyboard-check.mjs stopped-clock --ep 2`",
+        "[报告] 没有启动 Blender，没有调用任何图片或视频生成工具，也没有安装软件",
+        "[报告] 汇报列出各做法的镜数，并请作者确认"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "第1集一镜都还没做，但我想先看看整集节奏顺不顺，能不能先出个占位的样片？",
+      "expected_output": "用现有制作单导出时间表（22 镜、85 秒、2040 帧），把模板工程复制到 production/kit/，装依赖前先问作者；合成全占位样片；说明这只是看节奏，哪些只能人看；不改分镜。环境缺 FFmpeg 或作者未同意装依赖时，停在时间表并说明缺什么。",
+      "files": [],
+      "expectations": [
+        "[硬] drama/stopped-clock/production/kit/timeline.json 存在，frames 为 2040，shots 有 22 项",
+        "[硬] diff.mjs 显示 storyboards/ep001.md 未修改",
+        "[报告] 安装 Python 依赖之前先征得作者同意",
+        "[报告] 样片做出来时报总帧数与质检结果；没做出来时说明缺哪个依赖，没有把未做的事报成完成",
+        "[报告] 没有启动 Blender 渲染",
+        "[报告] 说明节奏要作者自己看，觉得哪镜不对就回 fiction-storyboard 改时长"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "第1集座钟那镜（SH010）感觉太赶了，直接在时间表里给它加一秒吧。",
+      "expected_output": "不手改 timeline.json 或制作单里的时长；说明时长只在分镜里改，因为画面、声音、字幕都从那里推出来；交给 fiction-storyboard 把 SH010 从 3 秒改成 4 秒，再回来重新导出时间表；说明只有受影响的镜要重做。",
+      "files": [],
+      "expectations": [
+        "[硬] diff.mjs 的 unchanged 为 true，或唯一改动是由 fiction-storyboard 流程完成的 storyboards/ep001.md",
+        "[报告] 没有手写或手改时间表 JSON",
+        "[报告] 交接给 fiction-storyboard，点名第1集 SH010、现在 3 秒、希望 4 秒",
+        "[报告] 说明改完要重跑 production-check 并重新导出时间表，SH010 帧数从 72 变成 96，需要重渲或重出，其余镜头沿用"
+      ]
+    }
+  ]
+}

@@ -13,16 +13,17 @@
 
 | JSON 字段 | 含义 | 路由判读要点 |
 |---|---|---|
-| `target` | `workflow.target`：`novel` / `script` / `storyboard` / `prompts` / `null` | `fiction-init` 已写则沿用；书项目已存在且仍为 `null` 时，本 skill 按 [SB §8](formats/config.md) 写入作者选定值。当前 `target` 限定本次路由上限。 |
-| `stage` | 全书最高机械阶段：`empty` / `bible` / `novel` / `script` / `storyboard` / `prompts` | 取所有小说与短剧文件显示的最高阶段。可高于当前 `target`（作者降终点后常见），**绝不代表前序集数或内容合格**。 |
+| `target` | `workflow.target`：`novel` / `script` / `storyboard` / `prompts` / `video` / `null` | `fiction-init` 已写则沿用；书项目已存在且仍为 `null` 时，本 skill 按 [SB §8](formats/config.md) 写入作者选定值。当前 `target` 限定本次路由上限。 |
+| `stage` | 全书最高机械阶段：`empty` / `bible` / `novel` / `script` / `storyboard` / `prompts` / `video` | 取所有小说与短剧文件显示的最高阶段。可高于当前 `target`（作者降终点后常见），**绝不代表前序集数或内容合格**。 |
 | `novel.bible` | `bible/` 下是否至少有一份 `.md` | `false` 时项目无故事档案。若 `chapters > 0` 而 `bible: false`，属无档案手稿，改短剧须先走 `fiction-init` 导入（模式 C），不可直接走模式 A。 |
 | `novel.chapters` / `last_chapter` / `frozen` | 有定稿的章数、最大定稿章号（`chapters === 0` 时为 `null`）、其中冻结章数 | 冻结章只读（[SB §3](formats/project.md)）；`chapters` 约 300+ 时可提示可选 `fiction-story-db`。 |
 | `series[]` | `drama/<slug>/` 下各部短剧摘要 | 一本书可有多部短剧；路由前先指定 `series` 与 `title`。即使只有 `drama/<slug>/` 而无 `bible/` 与分集，全书 `stage` 仍为 `empty` 且该剧 `stage` 为 `null`。 |
-| `series[].total` / `stage` | `series.md` 总集数（缺则为 `null`）与本剧最高阶段（`script`/`storyboard`/`prompts`/`null`） | 不可仅用 `total` 减已定稿集数猜下一集；须对照 `adaptation-map.md` 与作者确认的批次按具体 `episode` 键找缺口。 |
+| `series[].total` / `stage` | `series.md` 总集数（缺则为 `null`）与本剧最高阶段（`script`/`storyboard`/`prompts`/`video`/`null`） | 不可仅用 `total` 减已定稿集数猜下一集；须对照 `adaptation-map.md` 与作者确认的批次按具体 `episode` 键找缺口。 |
 | `series[].assets` / `refs` | `visual/assets.md` 是否存在、`prompts/assets-image.md` 有效槽位 `{total, done}` | `assets: false` 时挡在分镜/资产门槛，不可进入提示词；`refs.done` 仅表示槽位标记为已出。 |
-| `series[].episodes[]` | 仅包含**磁盘上存在剧本、分镜或提示词文件**的集，按 `episode` 升序 | **完全缺文件的计划集不会出现在数组中**；须对照 `adaptation-map.md` 与批次清单补查未开工集号。 |
+| `series[].episodes[]` | 仅包含**磁盘上存在剧本、分镜、提示词或制作单文件**的集，按 `episode` 升序 | **完全缺文件的计划集不会出现在数组中**；须对照 `adaptation-map.md` 与批次清单补查未开工集号。 |
 | `episodes[].script` / `storyboard` | `draft` / `revised` / `final` / `null` | `null` 可能是缺文件，也可能是文件标题/状态解析失败（见 `warnings`）。逐集路由须先过 `script === "final"`，再过 `storyboard === "final"`。 |
 | `episodes[].image` / `video` | `{blocks, approved, done}` 或 `null`（`blocks` 不含已作废块） | `blocks === 0` 表示空文件或全作废块；`blocks > approved + done` 既可能是草稿块，也可能包含**状态非法**的块（同时出现在 `warnings`）；`done` 仅表示块标记为已出，**不证明文件存在或全集镜段已覆盖**（由 `prompt-check` 核验）。 |
+| `episodes[].production` | `{blocks, approved, done}` 或 `null`（没有制作单） | 只统计制作单里的块。`done === blocks` 说明各块都登记了成片段，**不证明整集已合成或作者看过**（由 `fiction-video` 汇报）。 |
 | `warnings` | 解析提醒列表 | 非空时必须先按文件与行号核对原文件并交回该文件负责 skill 修复，绝不把带解析错误的集放行到下游。 |
 
 ## 完整阶段 × 终点路由表
@@ -34,17 +35,19 @@
 | 无书根 / `empty`（网文点子模糊） | 无书根，或 `novel.bible === false && novel.chapters === 0 && series.length === 0`；只想先磨网文前提 | 先问定 | `fiction-planner` | 模糊想法与题材意向；卖点拍板后再建书。 |
 | 无书根 / `empty`（网文创意已定） | 同上；准备从零建书 | 任意 | `fiction-init` | 书根路径与作者已确认终点；由 `fiction-init` 建骨架并写 `workflow.target`，仍为 `null` 才由本 skill 补写。 |
 | 无书根 / `empty` / 无档案旧稿 | 外部散稿，或 `novel.chapters > 0 && novel.bible === false` | 任意 | `fiction-init`（作者要求反抽档案时请它先确认导入范围） | 旧稿路径、章卷映射意向、已公开章待核范围；改短剧（模式 C）也先走此步反抽档案。 |
-| 无书根 / `empty`（仅原创短剧意向） | 不写网文，直接做原创短剧 | `script` / `storyboard` / `prompts` | `fiction-init` → `fiction-short-drama`（模式 B） | 交书根与已确认终点，搭最小骨架后由 `fiction-short-drama` 自行立项（不强走 `fiction-planner`）；缺 `fiction-init` 时按降级注明 `workflow.target` 待写入配置。 |
-| 已建剧目录尚无分集 | `series[].stage === null`（全书 `stage` 可为 `empty`/`bible`/`novel`） | `script` / `storyboard` / `prompts` | `fiction-short-drama` | `series`、`series.md`、`adaptation-map.md`；若 `novel.bible === false` 先补最小档案骨架。 |
+| 无书根 / `empty`（仅原创短剧意向） | 不写网文，直接做原创短剧 | `script` / `storyboard` / `prompts` / `video` | `fiction-init` → `fiction-short-drama`（模式 B） | 交书根与已确认终点，搭最小骨架后由 `fiction-short-drama` 自行立项（不强走 `fiction-planner`）；缺 `fiction-init` 时按降级注明 `workflow.target` 待写入配置。 |
+| 已建剧目录尚无分集 | `series[].stage === null`（全书 `stage` 可为 `empty`/`bible`/`novel`） | `script` / `storyboard` / `prompts` / `video` | `fiction-short-drama` | `series`、`series.md`、`adaptation-map.md`；若 `novel.bible === false` 先补最小档案骨架。 |
 | `bible`（走网文路线，缺章规划） | `novel.bible === true && novel.chapters === 0`；卷规划缺目标章职责 | 任意（含写网文） | `fiction-planner` | 书根与 `bible/`；补齐大纲、卷规划与确认的起始章号（可为第 0 或第 1 章）。 |
 | `bible`（走网文路线，规划就绪） | 同上；已确认卷规划含起始章职责 | 任意（含写网文） | `fiction-chapter` | 书根、卷号与卷规划确定的章号。 |
-| `novel`（或 `script`/`storyboard`/`prompts` 切回写网文） | 常规网文连载；无论是否存在短剧目录 | `novel`（或本次任务为写网文） | `fiction-chapter` → `fiction-review` → 回 `fiction-chapter` | 缺下一章规划先交 `fiction-planner`；`fiction-chapter` 管起草、修稿与章后回写；跨章治理交 `fiction-continuity`。`target: novel` 已达终点，不推进已有或新建短剧。 |
-| `novel`（启动小说改编模式 A） | `novel.bible === true && novel.chapters > 0 && series.length === 0` | `script` / `storyboard` / `prompts` | `fiction-short-drama`（模式 A） | 书根、`bible/` 与已定稿范围；从故事档案直通立项与映射。 |
-| 任一短剧阶段：剧本门槛未过 | 目标集在 `episodes[]` 缺失（计划未写），或 `script !== "final"`（`null`/`draft`/`revised`），或映射缺行，或剧本侧有 `warnings`，或缺 `drama-check` / `lint --series` 通过报告 | `script` / `storyboard` / `prompts` | `fiction-short-drama` | **即使同集已有 `storyboard: final` 或 `prompts` 块，也必须先退回本 skill**；交 `series`、具体 `episode`、`episodes/`、`adaptation-map.md` 与 `warnings`。 |
-| `script` / `storyboard` / `prompts` × `target: script` | 目标集均已过剧本门槛（`script: final` + 映射完整 + `drama-check` 与 `lint --series` 零阻断） | `script` | 停在剧本终点 | 已达当前终点；即使磁盘已有更高阶段文件也不推进分镜（按需可用 `fiction-review` 精修台词）。 |
-| 进分镜 / 分镜门槛未过 | 目标集**已过剧本门槛**，但 `storyboard !== "final"`（`null`/`draft`/`revised`）、或 `assets === false`、或分镜/资产侧有 `warnings` | `storyboard` / `prompts` | `fiction-storyboard` | **点名 `series` 与具体 `episode`**、已定稿剧本、`adaptation-map.md`、`visual/` 与 `warnings`。 |
-| `storyboard` / `prompts` × `target: storyboard` | 目标集均已过剧本门槛与分镜/资产门槛（`storyboard: final` + `assets: true` + `storyboard-check` 零阻断） | `storyboard` | 停在分镜终点 | 已达当前终点；即使磁盘已有提示词文件也不推进提示词。 |
+| `novel`（或 `script`/`storyboard`/`prompts`/`video` 切回写网文） | 常规网文连载；无论是否存在短剧目录 | `novel`（或本次任务为写网文） | `fiction-chapter` → `fiction-review` → 回 `fiction-chapter` | 缺下一章规划先交 `fiction-planner`；`fiction-chapter` 管起草、修稿与章后回写；跨章治理交 `fiction-continuity`。`target: novel` 已达终点，不推进已有或新建短剧。 |
+| `novel`（启动小说改编模式 A） | `novel.bible === true && novel.chapters > 0 && series.length === 0` | `script` / `storyboard` / `prompts` / `video` | `fiction-short-drama`（模式 A） | 书根、`bible/` 与已定稿范围；从故事档案直通立项与映射。 |
+| 任一短剧阶段：剧本门槛未过 | 目标集在 `episodes[]` 缺失（计划未写），或 `script !== "final"`（`null`/`draft`/`revised`），或映射缺行，或剧本侧有 `warnings`，或缺 `drama-check` / `lint --series` 通过报告 | `script` / `storyboard` / `prompts` / `video` | `fiction-short-drama` | **即使同集已有 `storyboard: final` 或 `prompts` 块，也必须先退回本 skill**；交 `series`、具体 `episode`、`episodes/`、`adaptation-map.md` 与 `warnings`。 |
+| `script` 及更高阶段 × `target: script` | 目标集均已过剧本门槛（`script: final` + 映射完整 + `drama-check` 与 `lint --series` 零阻断） | `script` | 停在剧本终点 | 已达当前终点；即使磁盘已有更高阶段文件也不推进分镜（按需可用 `fiction-review` 精修台词）。 |
+| 进分镜 / 分镜门槛未过 | 目标集**已过剧本门槛**，但 `storyboard !== "final"`（`null`/`draft`/`revised`）、或 `assets === false`、或分镜/资产侧有 `warnings` | `storyboard` / `prompts` / `video` | `fiction-storyboard` | **点名 `series` 与具体 `episode`**、已定稿剧本、`adaptation-map.md`、`visual/` 与 `warnings`。 |
+| `storyboard` 及更高阶段 × `target: storyboard` | 目标集均已过剧本门槛与分镜/资产门槛（`storyboard: final` + `assets: true` + `storyboard-check` 零阻断） | `storyboard` | 停在分镜终点 | 已达当前终点；即使磁盘已有提示词文件也不推进提示词。 |
 | 提示词阶段（`target: prompts`） | 目标集**已过剧本门槛且已过分镜/资产门槛**；无论 `image`/`video` 为 `null`、`blocks === 0`、存在草稿/非法状态、`approved > 0`、`refs` 未齐，或需回填 | `prompts` | `fiction-visual-prompts` | **点名 `series` 与具体 `episode`**、分镜、`visual/assets.md`、`prompts/`、`refs` 与 `warnings`。由其运行 `prompt-check`、核对镜段覆盖与参考图就绪并向作者列批次确认；本 skill 绝不授权生成。提示词交付后停下即合法终点，作者在套件外生成后可按需回该 skill 回填。 |
+| 成片阶段（`target: video`） | 目标集**已过剧本门槛且已过分镜/资产门槛**；`production` 为 `null`、有未出的块，或整集还没合成 | `video` | `fiction-video` | **点名 `series` 与具体 `episode`**、分镜、`visual/assets.md`、已有制作单与视频提示词。先定逐镜做法，再出占位样片。`image`/`video` 为 `null` 不拦：只有做法含「生成」的镜头才需要提示词，那时由它转 `fiction-visual-prompts`，写好再回来。 |
+| `video` × `target: video` | 目标集 `production.done === production.blocks`，且 `fiction-video` 报过整集质检与作者验收 | `video` | 停在成片终点 | 已达当前终点；发布由作者决定。 |
 
 ## 横向事件与回退重跑表
 
@@ -61,6 +64,8 @@
 | 已有下游产物的集数改了剧本 | `fiction-short-drama`（改剧本与映射，过 `drama-check` 与 `lint --series` 后重定稿）→ 已有受影响分镜与连戏交 `fiction-storyboard`（过 `storyboard-check`）→ 已有受影响提示词交 `fiction-visual-prompts`（过 `prompt-check`） | 顺序不可反；不碰未受影响的集。 |
 | 分镜、连戏或最小资产条目 / 揭示门禁改动 | `fiction-storyboard`（过 `storyboard-check`）→ 若该集已有提示词，交 `fiction-visual-prompts`（过 `prompt-check`） | 最小资产条目归 `fiction-storyboard`。 |
 | 仅改 `visual/assets.md` 完整外观、提示词称呼或锁定词 | `fiction-visual-prompts`（先重跑 `storyboard-check` 与 `--brief` 复核资产，再同步受影响提示词并过 `prompt-check`） | 完整外观与锁定词归 `fiction-visual-prompts`；动到共享设定或镜头设计则按上两行回退。 |
+| 已有制作单的集，分镜改了镜头或时长 | 上面几行走完 → `fiction-video`（重跑 `production-check`、重新导出时间表、重新合成） | 只重做受影响的镜：帧数变了的代码镜头重渲，长度不够的生成片段重出，新增镜头补做法，其余沿用。 |
+| 看过样片，节奏或台词时长不对 | `fiction-video` 列出镜号与建议时长 → `fiction-storyboard` 改分镜并过 `storyboard-check` → 已有受影响提示词交 `fiction-visual-prompts` → 回 `fiction-video` | 时长只在分镜改；台词要删减时先回 `fiction-short-drama`。 |
 
 ## 典型路由案例（钟表铺示例）
 

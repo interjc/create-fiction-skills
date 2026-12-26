@@ -1,1 +1,15 @@
 .fiction/story.db
+
+# 成片阶段：渲染与合成的中间结果，都能重新生成
+drama/*/production/kit/.venv/
+drama/*/production/kit/__pycache__/
+drama/*/production/kit/shots/__pycache__/
+drama/*/production/kit/renders/
+drama/*/production/kit/work/
+drama/*/production/kit/qa/
+drama/*/production/kit/out/
+drama/*/production/kit/.check-path
+
+# 成片段体积大，几十集就会把仓库撑到几个 GB，git 又删不掉历史里的大文件。
+# 默认不进仓库，放网盘或对象存储；想进仓库就删掉这一行，并先配好 Git LFS。
+drama/*/production/clips/

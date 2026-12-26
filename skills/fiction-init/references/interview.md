@@ -11,7 +11,7 @@
 | 5 | 哪些现实地名、学校、公司不能直接写？精确公历年份／日期要模糊吗？ | 正文和对外文案使用虚构名或泛称，默认不写精确公历年份／日期；没有明确词项先不写词表。 | `lint.desensitize.places`、`.schools`、`.companies` 只记确认的条目，年份按 `lint.desensitize.exact_years` 记录偏离默认的选择。未配词表不等于自动识别真实地名；内部原型留对应档案，精确时间锚留 `bible/timeline.md`。 |
 | 6 | 正文最低多少有效字符，超过多少只做提示？是否不设软上限？ | 最低 `2000`，软上限 `5000`；作者选择不设时写 `null`。 | 别按平台算法承诺字符数。改动写 `length.min`、`length.soft_max`；软上限不是失败线。确认数值为整数且上限不低于下限，矛盾时问作者。 |
 | 7 | 日常一天几章，最后一章希望至少什么等级的悬念？ | 日常 `2` 章，末章最低 `A`（新信息揭露、悬念加深或强冲突将起）；初建不另排爆更。 | 用于后续排章，不等于发布承诺。只记录作者调整的 `daily.chapters_per_day`、`daily.last_hook_min`。 |
-| 8 | 想在哪个平台发？流水线做到哪一步：仅小说／分集剧本／分镜／生成提示词？若做短剧，是原创还是小说改编？ | 平台「未定」；终点未选则保留默认 `null`。 | 平台只作项目意向。作者选定终点后，将对应的 `novel`／`script`／`storyboard`／`prompts` 写入 `.fiction/config.json` 的 `workflow.target`（[SB §8](formats/config.md)）。`publish.*` 留给 `fiction-publish` 确认。 |
+| 8 | 想在哪个平台发？流水线做到哪一步：仅小说／分集剧本／分镜／生成提示词／成片？若做短剧，是原创还是小说改编？ | 平台「未定」；终点未选则保留默认 `null`。 | 平台只作项目意向。作者选定终点后，将对应的 `novel`／`script`／`storyboard`／`prompts`／`video` 写入 `.fiction/config.json` 的 `workflow.target`（[SB §8](formats/config.md)）。`publish.*` 留给 `fiction-publish` 确认。 |
 
 存放口径时，同一值只有一处持续维护：书名以 `book.title` 为准，`AGENTS.md` 的抬头只是显示；暂名不用写成正式配置。题材、章长、日更和脱敏的机器规则走配置（[SB §8](formats/config.md)），写法和对外尺度走书规。若采用作者修改的文本，在 Markdown 表格内转义竖线、把单元格内换行折成空格；在 JSON 内用正确类型写值。空答案不自动成为书规。
 
