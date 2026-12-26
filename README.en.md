@@ -42,12 +42,18 @@ Two plugins:
 
 ### Other Hosts
 
-Copy the entire `skills/<name>/` directory into your host's skills directory (following the Agent Skills specification). Each skill bundles the scripts and contract excerpts it uses and can be installed standalone.
+Install with the skills CLI (needs Node.js 22.20+). It installs into the current project by default, so run it inside your book directory:
+
+```bash
+npx skills add interjc/create-fiction-skills
+```
+
+Or copy the entire `skills/<name>/` directory into your host's skills directory (following the Agent Skills specification). Each skill bundles the scripts and contract excerpts it uses and can be installed standalone.
 
 ### Requirements
 
 - All scripts: Node.js 22.5+; `fiction-story-db` uses `node:sqlite`.
-- Video stage only: FFmpeg and Python 3, plus Blender 5.3 for code-rendered shots. Tested versions are listed in the [kit README](skills/fiction-video/assets/shot-kit/README.md) (Chinese).
+- Video stage only: FFmpeg and Python 3.12+, plus Blender 5.3 for code-rendered shots. Tested versions are listed in the [kit README](skills/fiction-video/assets/shot-kit/README.md) (Chinese).
 
 ## Quick Start
 

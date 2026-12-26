@@ -42,12 +42,18 @@ English version: [README.en.md](README.en.md)
 
 ### 其他宿主
 
-把 `skills/<name>/` 整个目录复制到宿主的 skills 目录即可（遵循 Agent Skills 标准）。每个 skill 自带它用到的脚本和契约摘录，可以单独安装。
+用 skills CLI 安装（需要 Node.js 22.20+）。默认装进当前项目，所以先进到你的书目录再跑：
+
+```bash
+npx skills add interjc/create-fiction-skills
+```
+
+也可以把 `skills/<name>/` 整个目录复制到宿主的 skills 目录（遵循 Agent Skills 标准）。每个 skill 自带它用到的脚本和契约摘录，可以单独安装。
 
 ### 环境要求
 
 - 全部脚本：Node.js 22.5+；`fiction-story-db` 使用 `node:sqlite`。
-- 只在做成片时需要：FFmpeg 和 Python 3；渲染代码镜头另需 Blender 5.3。实测版本见[工程说明](skills/fiction-video/assets/shot-kit/README.md)。
+- 只在做成片时需要：FFmpeg 和 Python 3.12+；渲染代码镜头另需 Blender 5.3。实测版本见[工程说明](skills/fiction-video/assets/shot-kit/README.md)。
 
 ## 快速开始
 

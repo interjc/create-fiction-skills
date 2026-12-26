@@ -6,7 +6,7 @@
 
 | 依赖 | 实测版本 | 用在哪 |
 |---|---|---|
-| Python（至少 3.11） | 3.14.7 | 除渲染外的全部步骤 |
+| Python（至少 3.12，固定的 numpy 版本要求） | 3.14.7 | 除渲染外的全部步骤 |
 | numpy、OpenEXR、pillow | 见 `requirements.txt` | 调色、查帧；卡片和字幕 |
 | FFmpeg（含 ffprobe、libx264） | 9.0.1 | 编码、合成、质检 |
 | Blender | 5.3.0 | 只有代码镜头需要 |
@@ -22,7 +22,7 @@ Blender 不在 `/Applications/Blender.app` 时，设环境变量 `BLENDER` 为�
 ./make.sh animatic                                # 全占位样片，先看节奏
 ./make.sh still SH010                             # 静帧接触表 → qa/
 ./make.sh motion SH010                            # 低清动检 → qa/
-./make.sh cost SH010                              # 试渲 3 帧，算总时长
+./make.sh cost SH010                              # 试渲 3 帧，报出整镜大约多久、多大
 ./make.sh final SH010                             # 正式渲染，出片到 ../clips/
 ./make.sh final SH020 --spp 16                    # 绒布纹理细碎，16 采样就够；补渲时要带同样的参数
 ./.venv/bin/python shots/SH010_plate.py           # 示例：画一块占位背景，先调接缝

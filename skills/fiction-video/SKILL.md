@@ -4,7 +4,7 @@ description: >-
   把定稿分镜做成竖屏成片：逐镜决定用代码渲染、生视频模型、静帧、实拍、素材还是混合，写制作单与素材台账；用 Blender、FFmpeg、Python 渲染准确的道具、文字和图形，和生成片段叠在一起；先出占位样片看节奏，再合成整集并质检。用户说“把这一集做成片”“用代码做视频”“用 Blender 渲这一镜”“先出个 animatic”“生成的片段怎么和渲染的合到一起”“这镜用什么做法好”“合成整集”“查成片”时就用，即使没说 skill 名。只写提示词交给 fiction-visual-prompts，改镜头或时长交给 fiction-storyboard。本 skill 不调用生成接口。
   Turn a final storyboard into a finished vertical episode: pick a method per shot (code render, video model, still, live action, stock, hybrid), render accurate props and graphics with Blender and FFmpeg, composite them with generated clips, cut an animatic, assemble and QC. Use for making the video, code-driven shots, compositing or episode assembly. Send prompts to fiction-visual-prompts and shot changes to fiction-storyboard.
 license: MIT with Commons Clause v1.0 (see LICENSE)
-compatibility: Agent Skills standard. Scripts need Node.js 22.5+. The optional shot kit needs Python 3, FFmpeg and Blender 5.3; tested on macOS with Apple M4 only.
+compatibility: Agent Skills standard. Scripts need Node.js 22.5+. The optional shot kit needs Python 3.12+, FFmpeg and Blender 5.3; tested on macOS with Apple M4 only.
 metadata:
   version: "0.1.0"
   suite: create-fiction-skills
@@ -77,7 +77,7 @@ metadata:
 
 8. **叠混合镜**（做法与接缝见[混合与接缝](references/mixing-sources.md)）。五种常用组合：
    - **代码静帧当参考图**：渲一张准确的道具图，交给生视频模型当首帧或参考图，让它去做动作。
-   - **代码前景叠模型背景**：代码渲道具、屏幕内容、图形，带透明通道，叠在模型出的人物或环境上。
+   - **代码前景叠模型背景**（背景层另写提示词，段提示词里带着前景道具，不能直接用）：代码渲道具、屏幕内容、图形，带透明通道，叠在模型出的人物或环境上。
    - **灰模预演**：代码先搭粗模定机位和节奏，再决定哪几镜换成生成或实拍。
    - **静帧加视差**：把一张图拆成前后几层，各层推的幅度不同。
    - **全片统一收口**：调色、颗粒、底噪在合成时统一加，不同来源才像一部片子。

@@ -33,6 +33,8 @@ render() {
 step="${1:-}"; [ $# -gt 0 ] && shift
 case "$step" in
   setup)
+    python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' ||
+      { echo "需要 Python 3.12 以上，现在的 python3 是 $(python3 --version 2>&1)"; exit 1; }
     python3 -m venv .venv
     "$PY" -m pip install -q -r requirements.txt
     ;;

@@ -171,6 +171,10 @@ def main():
         print(f"[kit] {shot.id} 第 {f} 帧 {spent[-1]:.1f} 秒，还需约 {left / 60:.1f} 分钟", flush=True)
     middle = f"，中位 {sorted(spent)[len(spent) // 2]:.1f} 秒/帧，共 {sum(spent):.0f} 秒" if spent else ""
     print(f"[kit] 完成：新画 {len(spent)} 帧，沿用 {len(wanted) - len(todo)} 帧{middle}", flush=True)
+    if spent and a.quality == "final" and len(wanted) < shot.frames:      # 试渲：顺手把整镜的账算出来
+        size = sum((out / f"{f:04d}.exr").stat().st_size for f in wanted) / len(wanted)
+        minutes = sorted(spent)[len(spent) // 2] * shot.frames / 60
+        print(f"[kit] 整镜 {shot.frames} 帧，估计约 {minutes:.0f} 分钟，EXR 约 {size * shot.frames / 1e6:.0f} MB。确定要渲再跑 final", flush=True)
 
 
 main()
