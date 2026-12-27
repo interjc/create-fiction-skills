@@ -111,10 +111,10 @@ The choice is recorded in a production sheet, `production/ep001.md`: a default p
 
 Demo book, episode 1, SH010: an old mantel clock stopped at ten past three in the foreground, with a blurred Lin Yan standing behind it.
 
-![SH010 layers: clock layer, placeholder background, composite](docs/media/sh010-layers.jpg)
+![SH010 layers: clock layer, AI-generated background, composite](docs/media/sh010-layers.jpg)
 
 - The **clock layer** is rendered in Blender with a transparent background. The felt under the clock is rendered with it, so the contact shadow comes for free.
-- The **background layer** is meant for a video model. The plate shown here is a placeholder drawn by a script, not a generated clip. It lets you fix the seam before the real background arrives.
+- The **background layer** comes from a video model. The one shown here was generated with Gemini Omni 1.2 Flash. It took two tries, plus a little blur added locally. The prompt, and what went wrong the first time, are in section 5 of [`mixing-sources.md`](skills/fiction-video/references/mixing-sources.md) (in Chinese). Until the real background arrives, you can fix the seam against a placeholder plate drawn by a script.
 - **Compositing** starts with light direction: the door is on the left, so both the clock and the person are lit from the left. Perspective, blur and black level come next, and one layer of grain goes over the whole film at the end.
 
 You can also hand an accurate code-rendered still to the model as a first frame and let it add the motion, or block out camera and timing with rough geometry before deciding which shots to generate or film.
@@ -133,7 +133,7 @@ Once the storyboard is final, tell the AI:
 4. **Assemble**: picture, sound and subtitles all follow one timeline, with size, frame rate and grain unified.
 5. **Check**: scripts look for missing frames, black screens and frozen pictures. You watch and listen, then go through asset licenses and the platform's AI disclosure rules.
 
-![Episode 1 contact sheet: SH010 and SH020 are rendered, the rest are placeholder cards](docs/media/ep001-animatic.jpg)
+![Episode 1 contact sheet: SH010 and SH020 are finished shots, the rest are placeholder cards](docs/media/ep001-animatic.jpg)
 
 ### Measured results and limits
 
@@ -147,7 +147,7 @@ Measured on 2026-12-26 on an Apple M4 Mac with 16 GB of memory, Blender 5.3, 108
 | Intermediate EXR files for both shots | about 2.2 GB in total |
 
 - It has run on this one machine only. Windows, Linux and NVIDIA GPUs are untested.
-- Only 2 of the 22 demo shots are done, and SH010 still uses a placeholder background, so the repository contains no complete finished episode.
+- Only 2 of the 22 demo shots are done, and the generated background clip is not in the repository, so there is no complete finished episode here.
 - Scripts cannot tell whether the result looks or sounds good. The only automatic sound is a faint room tone. Voices, effects and music are up to you.
 - It still calls no generation API. You produce the generated shots yourself.
 - Blender, FFmpeg and Python are needed for this stage only. Novels, scripts, storyboards and prompts work without them.
