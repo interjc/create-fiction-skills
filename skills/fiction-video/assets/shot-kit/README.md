@@ -56,7 +56,9 @@ Blender 不在 `/Applications/Blender.app` 时，设环境变量 `BLENDER` 为�
 | 整集合成，两镜真画面加 20 张卡片，全部重压 | 36 秒 |
 | 整集合成，没有改动，全部沿用 | 9 秒 |
 
-没有测过：Windows、Linux；CUDA、OptiX（代码里有这两个选项，按 Blender 的接口写的，没有机器验证）；横屏和 30 fps 的整集。`make.sh` 需要 bash。CPU 只用一张小图试过能出帧，没量过速度。
+2026-12-28 在 Colab 的 Linux + T4 上用 OptiX 跑通过 `final`（渲染、查帧、调色），见 `fiction-colab-render`。那里要另外打开 GPU 降噪，否则降噪会卡在 CPU 上。
+
+没有测过：Windows；Linux 上的样片与整集合成；CUDA（代码里有这个选项，按 Blender 的接口写的，没有机器验证）；横屏和 30 fps 的整集。`make.sh` 需要 bash。CPU 只用一张小图试过能出帧，没量过速度。
 
 渲染锁只管同一用户、同一临时目录下由本工程开的渲染。作者自己打开的 Blender 和 Windows 上的渲染都拦不住，要自己保证同时只跑一个。
 

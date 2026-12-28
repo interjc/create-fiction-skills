@@ -1,6 +1,6 @@
 # create-fiction-skills
 
-A source-available suite of Agent Skills (MIT with Commons Clause: free to use, including for commercial writing, but not for sale) for writing **Chinese** web novels and vertical short dramas: **web novel → episodic script → storyboard → image / video prompts → finished video**. It includes 13 pipeline-split skills; any stage can serve as the stopping point—writing only the web novel is a complete workflow on its own.
+A source-available suite of Agent Skills (MIT with Commons Clause: free to use, including for commercial writing, but not for sale) for writing **Chinese** web novels and vertical short dramas: **web novel → episodic script → storyboard → image / video prompts → finished video**. It includes 14 pipeline-split skills; any stage can serve as the stopping point—writing only the web novel is a complete workflow on its own.
 
 The method is generalized from the actual production workflow of a serialized web novel of 600+ chapters. The author leads, while AI handles research, drafting, review, and bookkeeping.
 
@@ -38,7 +38,7 @@ The method is generalized from the actual production workflow of a serialized we
 Two plugins:
 
 - `create-fiction`: The 11 core skills.
-- `create-fiction-extras`: Optional `fiction-story-db` (story index) and experimental `fiction-publish`.
+- `create-fiction-extras`: Optional `fiction-colab-render` (render code shots on a Colab GPU), `fiction-story-db` (story index), and experimental `fiction-publish`.
 
 ### Other Hosts
 
@@ -146,7 +146,8 @@ Measured on 2026-12-26 on an Apple M4 Mac with 16 GB of memory, Blender 5.3, 108
 | SH020 tag flip, 5 s, 120 frames | 10 min 4 s, about 4.7 s per frame |
 | Intermediate EXR files for both shots | about 2.2 GB in total |
 
-- It has run on this one machine only. Windows, Linux and NVIDIA GPUs are untested.
+- The full workflow has run on this one machine only. Windows is untested. Linux with an NVIDIA GPU has only been tried for final renders of code shots, on a Colab T4.
+- If rendering ties up your computer, the optional `fiction-colab-render` sends final renders to your own Google Colab. The two shots above took 2.6 s and 3.0 s per frame on a T4, and dropped sessions resume automatically. It renders 3 trial frames and reports time and cost before you commit.
 - Only 2 of the 22 demo shots are done, and the generated background clip is not in the repository, so there is no complete finished episode here.
 - Scripts cannot tell whether the result looks or sounds good. The only automatic sound is a faint room tone. Voices, effects and music are up to you.
 - It still calls no generation API. You produce the generated shots yourself.
@@ -173,6 +174,7 @@ The process, the rework log and a 10-second single-shot exercise are covered in 
 | `fiction-storyboard` | create-fiction | Breaks scripts into "segment → shot" storyboards; builds minimal asset entries & continuity table | storyboard-check, drama-check |
 | `fiction-visual-prompts` | create-fiction | Turns storyboards into reference image, keyframe, and video prompts; dialect cards; pre-gen confirmation | prompt-check, storyboard-check |
 | `fiction-video` | create-fiction | Picks a method per shot, renders code shots, composites them with generated clips, cuts an animatic, assembles and checks the episode | production-check, storyboard-check |
+| `fiction-colab-render` | create-fiction-extras | Optional: final rendering, frame check and grading of code shots on a Google Colab GPU, resuming after disconnects | (none; ships a Python template) |
 | `fiction-story-db` | create-fiction-extras | Optional: rebuildable SQLite index for 300+ chapter serials | story-db suite (`node:sqlite`) |
 | `fiction-publish` | create-fiction-extras | Experimental: scheduled Fanqie Novel publishing and status verification | length |
 
@@ -208,6 +210,7 @@ node skills/fiction-review/scripts/lint.mjs 4 --root evals/fixtures/flawed-chapt
 .claude-plugin/marketplace.json   Manifest for the two plugins
 skills/<name>/                    Individual skills: SKILL.md, references/, scripts/, assets/
 skills/fiction-video/assets/shot-kit/   Rendering and assembly template (Python + Blender + FFmpeg)
+skills/fiction-colab-render/assets/colab-kit/   Scripts that hand rendering to Colab; copied into the kit above
 shared/lib/                       Single source of truth for shared script code
 shared/manifest.json              Which scripts each skill bundles
 examples/demo-book/               Original demo book

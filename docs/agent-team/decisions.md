@@ -100,3 +100,10 @@ Back to the [board](README.md). Append new decisions at the end. Never rewrite o
 - Motivation and evidence: 套件原来停在提示词，作者拿到提示词后没有下一步。代码渲染的做法来自一条 140 秒短片与一个可复跑的 10 秒单镜工程（2026-12-25 在 Apple M4 上从空目录跑通），优势是位置、时刻、文字都准，改一处只重渲一镜；弱项是写实人物，正好和生视频模型互补。
 - Rejected options: 放进 `fiction-visual-prompts`（它只写提示词，职责会混）；放进 extras 插件（作者要求重点介绍）；直接接生成接口（要管密钥和费用，且厂商接口常变）；另开一个仓库（用不上分镜、资产库和时间表）。
 - Status: 契约已改；T14 落地（2026-12-26）。落地时补了两条口径：混合镜单层文件的目录约定（SB §9.10）、`--timeline` 的用法边界（scripts §14）
+
+### D-14: 可选 skill `fiction-colab-render`：把代码镜头的正式渲染交给 Colab (2026-12-28)
+- Decision: (1) extras 插件增加第 14 个 skill `fiction-colab-render`，只管一段：在作者自己的 Colab 上运行 `shot-kit` 的正式流程（渲染、查帧、调色出片），EXR 与成片段拉回原位。选做法、看样、整集合成仍归 `fiction-video`。(2) 脚本是 Python，按 D-13 作为工程模板放 `assets/colab-kit/`，由作者在自己项目里运行；“skill 脚本不联网”不变。(3) 上传工程、花计算单元、装 CLI、登录都先问作者；先试渲 3 帧报账。(4) 只用一个账号，不做额度用完自动换号或多账号并行。(5) 整集合成留在本机。
+- Decided by: user（“你把这个脚本和经验都迁移到 create-fiction-skills 这个项目下，作为一个新的 skills”，2026-12-28；起因是“在本地做视频，cpu 吃不消”）；归属、边界和落点由 director 定
+- Motivation and evidence: 先在一条 140 秒短片的工程上走通渲染、调色、编码、断线续传；再改成适配 `shot-kit`，用示例书 SH010、SH020 真跑（数据见 `assets/colab-kit/README.md`）。Colab 的 FAQ 明文禁止用多个账号绕过用量限制。整集合成在本机约 36 秒，Colab 只有 2 个 CPU 核，还缺中文字体。
+- Rejected options: 原样搬短片的脚本（绑死了那部片的目录、叠化表和配乐）；放进 `fiction-video`（多数作者用不上，且多一份联网与计费的边界）；放进核心插件；在 `shot-kit` 源文件里改 GPU 降噪（会让已有工程的旧帧指纹全部失效，只改 Colab 上的副本）。
+- Status: 已落地（T15，本次提交）

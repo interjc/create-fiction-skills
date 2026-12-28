@@ -89,6 +89,9 @@ const setups = {
   'fiction-video/1': { base: 'demo', ops: [] },
   'fiction-video/2': { base: 'demo', ops: [] },
   'fiction-video/3': { base: 'demo', ops: [] },
+  'fiction-colab-render/1': { base: 'demo', ops: [] },
+  'fiction-colab-render/2': { base: 'demo', ops: [] },
+  'fiction-colab-render/3': { base: 'demo', ops: [] },
 };
 
 function fail(message) {

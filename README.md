@@ -1,6 +1,6 @@
 # create-fiction-skills
 
-一套公开的 Agent Skills（MIT with Commons Clause 许可，可免费使用、可用于商业写作，不可售卖），覆盖中文网文与竖屏短剧写作：**网文 → 分集剧本 → 分镜 → 图片 / 视频提示词 → 成片**。共 13 个 skill，按流水线拆分；任何一个阶段都可以作为终点，只写到网文也是完整的用法。
+一套公开的 Agent Skills（MIT with Commons Clause 许可，可免费使用、可用于商业写作，不可售卖），覆盖中文网文与竖屏短剧写作：**网文 → 分集剧本 → 分镜 → 图片 / 视频提示词 → 成片**。共 14 个 skill，按流水线拆分；任何一个阶段都可以作为终点，只写到网文也是完整的用法。
 
 方法来自一部 600 多章长篇网文连载的实际写作流程，内容已通用化。作者主导，AI 负责查资料、起草、审校和记账。
 
@@ -38,7 +38,7 @@ English version: [README.en.md](README.en.md)
 两个插件：
 
 - `create-fiction`：核心 11 个 skill。
-- `create-fiction-extras`：可选的 `fiction-story-db`（故事索引）与实验性的 `fiction-publish`。
+- `create-fiction-extras`：可选的 `fiction-colab-render`（用 Colab 的 GPU 渲代码镜头）、`fiction-story-db`（故事索引）与实验性的 `fiction-publish`。
 
 ### 其他宿主
 
@@ -141,7 +141,8 @@ npx skills add interjc/create-fiction-skills
 | SH020 铜牌翻面，5 秒 120 帧 | 10 分 4 秒，每帧约 4.7 秒 |
 | 两镜的 EXR 中间文件 | 共约 2.2 GB |
 
-- 只在这一台机器上跑过。Windows、Linux 和 NVIDIA 显卡没有测过。
+- 完整流程只在这一台机器上跑过。Windows 没有测过；Linux 加 NVIDIA 显卡只在 Colab T4 上跑过代码镜头的正式渲染。
+- 渲染太占机器时，可选的 `fiction-colab-render` 能把正式渲染交给你自己的 Google Colab：上面两镜在 T4 上每帧 2.6 秒和 3.0 秒，断线会自动续。先试渲 3 帧报时间和费用，你同意了再跑。
 - 示例里 22 镜只做了 2 镜，生成的背景片段也没有放进仓库，所以仓库里没有一条完整的成片。
 - 机器质检查不出好不好看、好不好听。自动铺的只有很轻的底噪，配音、音效和配乐要自己做。
 - 仍然不调用任何生成接口，生成类镜头由你自己出片。
@@ -168,6 +169,7 @@ npx skills add interjc/create-fiction-skills
 | `fiction-storyboard` | create-fiction | 剧本拆成“段 → 镜”分镜，建资产最小条目与连戏表 | storyboard-check, drama-check |
 | `fiction-visual-prompts` | create-fiction | 分镜写成参考图、首尾帧与视频提示词，方言卡，生成前确认 | prompt-check, storyboard-check |
 | `fiction-video` | create-fiction | 逐镜定做法，渲染代码镜头，和生成片段叠层，出占位样片，合成整集并质检 | production-check, storyboard-check |
+| `fiction-colab-render` | create-fiction-extras | 可选：把代码镜头的正式渲染、查帧、调色交给 Google Colab 的 GPU，断线自动续 | （无，附 Python 工程模板） |
 | `fiction-story-db` | create-fiction-extras | 可选：为 300 章以上长篇建可重建的 SQLite 索引 | story-db 系列（`node:sqlite`） |
 | `fiction-publish` | create-fiction-extras | 实验性：番茄小说定时发布与状态核验 | length |
 
@@ -203,6 +205,7 @@ node skills/fiction-review/scripts/lint.mjs 4 --root evals/fixtures/flawed-chapt
 .claude-plugin/marketplace.json   两个插件的清单
 skills/<name>/                    各 skill：SKILL.md、references/、scripts/、assets/
 skills/fiction-video/assets/shot-kit/   渲染与合成工程模板（Python + Blender + FFmpeg）
+skills/fiction-colab-render/assets/colab-kit/   把渲染交给 Colab 的脚本，复制进上面的工程使用
 shared/lib/                       脚本共用代码的唯一源
 shared/manifest.json              每个 skill 带哪些脚本
 examples/demo-book/               原创示例书

@@ -5,6 +5,7 @@ Back to the [board](README.md). Dates are absolute (YYYY-MM-DD). Acceptance numb
 ## Status snapshot
 
 <!-- newest first: one entry per recently accepted, committed or in-flight task -->
+- 2026-12-28: T15 完成：extras 插件新增 `fiction-colab-render`（D-14），共 14 个 skill。新 skill 的任务评测与触发评测已写好，还没真跑。
 - 2026-11-23: drama-skills 第二轮全部完成：T10 审校分层 / 对抗戏破局 / 套路重复；T11 Fable 咨询 → D-11；T12 开场类型、`集末状态` 可选列与 `map-handoff`、`voiceover-open` null 门控，示例书 ep001 去掉集末前史 OS 改为值班卡动作并同步分镜与提示词；T13 README 致谢。validate 0、skill 测试 149、shared 测试 126、12× quick_validate、示例书四个检查器 0 block。
 - 2026-11-23: 作者同意借鉴 drama-skills 第二轮（plan §10，606f824）。T10（审校分层 / 对抗戏破局 / 套路重复）派内部 L2 起草；T11（按题材开场、集末状态列）咨询 Fable 5.2。外部通道在云端会话不可用，全部内部。
 - 2026-11-22: 评测最小试跑通过（continuity/1，7/7）；清理 10 个 agy worktree 与 wt/agy 分支；Q3 由作者答复（看板公开），README 加 subagent-team-skills 安装说明，fiction-init 推荐安装（D-10）；推送到 origin/main。
@@ -40,6 +41,7 @@ Back to the [board](README.md). Dates are absolute (YYYY-MM-DD). Acceptance numb
 | T12 | D-11 | 07f1bd3, (this commit) | 脚本 126/149 tests；正文与示例书 L3 审 10 条 → 返修；示例书四检查器 0 block，prompt-check 建议回到基线 10 |
 | T13 | plan §10 | (this commit) | README 中英致谢行补本轮五项 |
 | T14 | D-13, SB §9.10–§9.11 | (this commit) | `fiction-video`、制作单与时间表、shot-kit、README 独立章节；GPT 四轮审核后 PASS；348 tests；M4 真渲 SH010、SH020 并合成整集样片 |
+| T15 | D-14 | (this commit) | 可选 skill `fiction-colab-render`：正式渲染交给 Colab；真 T4 上渲完 SH010、SH020，断线与强杀后续渲；GPT 五轮审核，23 项全部修完，最后一项只由实现者复测；348 tests |
 
 ## Next-up queue
 

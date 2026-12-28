@@ -1,0 +1,20 @@
+[
+  {"query": "电脑一渲 Blender 就卡死，能不能把 SH020 放到 Colab 上渲", "should_trigger": true},
+  {"query": "本机渲这一镜要四个小时，有没有办法用云端 GPU", "should_trigger": true},
+  {"query": "昨晚 Colab 渲到一半断线了，接着渲，别把画好的重来", "should_trigger": true},
+  {"query": "先帮我估一下 SH010 在 Colab 上渲要多久、花多少计算单元", "should_trigger": true},
+  {"query": "colab 会话是不是还开着在扣钱？帮我查一下关掉", "should_trigger": true},
+  {"query": "代码镜头的正式渲染交给 T4 还是 L4 划算？", "should_trigger": true},
+  {"query": "我 CPU 吃不消了，正式渲染和调色能不能都别在我电脑上跑", "should_trigger": true},
+  {"query": "我有自己的 Blender 工程，不用你们的模板，想写个脚本丢到 Colab 上渲", "should_trigger": true},
+  {"query": "这段 FFmpeg 转码放到 Colab 上会比我的 M4 快吗", "should_trigger": true},
+  {"query": "座钟这镜用代码渲染好，还是交给生视频模型好？", "should_trigger": false},
+  {"query": "帮我写 SH004 的 Blender 镜头代码，先出几张静帧看看", "should_trigger": false},
+  {"query": "先出个 animatic，我想看看第2集整体节奏", "should_trigger": false},
+  {"query": "第1集各镜片段都齐了，合成整集，再查一下黑屏", "should_trigger": false},
+  {"query": "SH010 渲好了但是偏暗，调亮半档", "should_trigger": false},
+  {"query": "用 Colab 上的模型帮我生成一段人物走路的视频", "should_trigger": false},
+  {"query": "写第2集的图生视频 prompt，每段一条", "should_trigger": false},
+  {"query": "三集短剧现在各做到哪一步了，接下来先做哪集", "should_trigger": false},
+  {"query": "把审好的第4章定时发布到番茄", "should_trigger": false}
+]

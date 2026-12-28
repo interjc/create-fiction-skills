@@ -535,6 +535,7 @@ process.exitCode = await main(process.argv.slice(2));
     "fiction-storyboard":     ["project", "drama", "storyboard", "config"],
     "fiction-visual-prompts": ["project", "drama", "storyboard", "prompts", "config"],
     "fiction-video":          ["project", "storyboard", "prompts", "production", "config"],
+    "fiction-colab-render":   ["project", "production"],
     "fiction-story-db":       ["project", "bible", "chapter", "drama", "story-db"],
     "fiction-publish":        ["project", "chapter", "config"] } }
 ```

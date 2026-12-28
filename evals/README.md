@@ -6,8 +6,8 @@
 
 | 类别 | 文件 | 覆盖 | 回答的问题 |
 |---|---|---|---|
-| 任务评测 | `evals/<skill>/evals.json` | 核心插件的 11 个 skill，各 3 例，共 33 例 | 在示例书副本上照作者原话执行，产物、脚本结果和越权行为是否符合 SKILL.md |
-| 触发评测 | `evals/<skill>/trigger-eval.json` | 全部 13 个 skill，各 18 条（9 条该触发、9 条近邻不该触发） | 描述能否把请求分给对的兄弟 skill，例如「写下一章」归 `fiction-chapter` 而非 `fiction-workflow`，「帮我改成短剧」归 `fiction-short-drama` 而非 `fiction-storyboard`，「检查这章有没有 AI 味」归 `fiction-review` 而非 `fiction-craft` |
+| 任务评测 | `evals/<skill>/evals.json` | 核心插件的 11 个 skill 和 `fiction-colab-render`，各 3 例，共 36 例 | 在示例书副本上照作者原话执行，产物、脚本结果和越权行为是否符合 SKILL.md |
+| 触发评测 | `evals/<skill>/trigger-eval.json` | 全部 14 个 skill，各 18 条（9 条该触发、9 条近邻不该触发） | 描述能否把请求分给对的兄弟 skill，例如「写下一章」归 `fiction-chapter` 而非 `fiction-workflow`，「帮我改成短剧」归 `fiction-short-drama` 而非 `fiction-storyboard`，「检查这章有没有 AI 味」归 `fiction-review` 而非 `fiction-craft` |
 
 辅助文件：
 
@@ -109,7 +109,7 @@ node <repo>/evals/diff.mjs <run> --only bible/      # 只看某个前缀
 
 skill-creator 的 `run_eval` 会在项目根的 `.claude/commands/` 里临时登记被测 skill，再用 `claude -p` 逐条发问，看模型是否读取它。为了让近邻样本真正考到「兄弟 skill 抢单」，建议准备一个专用的空项目：
 
-1. 新建目录 `<trigger-project>`，在其中建 `.claude/skills/`，放入**除被测 skill 外**的其余 12 个 `skills/fiction-*`（复制或软链接均可）。
+1. 新建目录 `<trigger-project>`，在其中建 `.claude/skills/`，放入**除被测 skill 外**的其余 13 个 `skills/fiction-*`（复制或软链接均可）。
 2. 在 `<trigger-project>` 下运行（`PYTHONPATH` 让 `-m scripts` 找到 skill-creator 的脚本，同时项目根仍是 `<trigger-project>`）：
 
    ```text

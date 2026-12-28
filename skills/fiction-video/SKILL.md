@@ -1,8 +1,8 @@
 ---
 name: fiction-video
 description: >-
-  把定稿分镜做成竖屏成片：逐镜决定用代码渲染、生视频模型、静帧、实拍、素材还是混合，写制作单与素材台账；用 Blender、FFmpeg、Python 渲染准确的道具、文字和图形，和生成片段叠在一起；先出占位样片看节奏，再合成整集并质检。用户说“把这一集做成片”“用代码做视频”“用 Blender 渲这一镜”“先出个 animatic”“生成的片段怎么和渲染的合到一起”“这镜用什么做法好”“合成整集”“查成片”时就用，即使没说 skill 名。只写提示词交给 fiction-visual-prompts，改镜头或时长交给 fiction-storyboard。本 skill 不调用生成接口。
-  Turn a final storyboard into a finished vertical episode: pick a method per shot (code render, video model, still, live action, stock, hybrid), render accurate props and graphics with Blender and FFmpeg, composite them with generated clips, cut an animatic, assemble and QC. Use for making the video, code-driven shots, compositing or episode assembly. Send prompts to fiction-visual-prompts and shot changes to fiction-storyboard.
+  把定稿分镜做成竖屏成片：逐镜决定用代码渲染、生视频模型、静帧、实拍、素材还是混合，写制作单与素材台账；用 Blender、FFmpeg、Python 渲染准确的道具、文字和图形，和生成片段叠在一起；先出占位样片看节奏，再合成整集并质检。用户说“把这一集做成片”“用代码做视频”“用 Blender 渲这一镜”“先出个 animatic”“生成的片段怎么和渲染的合到一起”“这镜用什么做法好”“合成整集”“查成片”时就用，即使没说 skill 名。只写提示词交给 fiction-visual-prompts，改镜头或时长交给 fiction-storyboard，点名要放到 Colab 或云端 GPU 上渲的交给 fiction-colab-render。本 skill 不调用生成接口。
+  Turn a final storyboard into a finished vertical episode: pick a method per shot (code render, video model, still, live action, stock, hybrid), render accurate props and graphics with Blender and FFmpeg, composite them with generated clips, cut an animatic, assemble and QC. Use for making the video, code-driven shots, compositing or episode assembly. Send prompts to fiction-visual-prompts, shot changes to fiction-storyboard and cloud GPU rendering to fiction-colab-render.
 license: MIT with Commons Clause v1.0 (see LICENSE)
 compatibility: Agent Skills standard. Scripts need Node.js 22.5+. The optional shot kit needs Python 3.12+, FFmpeg and Blender 5.3; tested on macOS with Apple M4 only.
 metadata:
@@ -18,6 +18,7 @@ metadata:
 
 - 有定稿分镜，要决定每镜用什么办法做、写制作单、出占位样片、渲染代码镜头、合成混合镜、拼整集、查成片。
 - 只要提示词：交给 `fiction-visual-prompts`。改镜头设计、镜头时长、段的划分：交给 `fiction-storyboard`。改台词或戏：交给 `fiction-short-drama`。这里发现时长不对也不自己改，因为画面、声音、字幕都从分镜的时长推出来。
+- 本机渲不动、渲的时候没法干别的活：静帧和动检仍在这里做，正式渲染交给 `fiction-colab-render`（可选，用作者自己的 Colab）。没装就在本机渲，按[选做法](references/choosing-a-method.md)里“时间对不上时”的顺序省。
 - 兄弟 skill 没装时，不代做它们的事，交出材料和没跑的检查：
   - 缺 `fiction-storyboard`：给出要改的镜号、现在的时长和建议时长，请作者按 [SB §9.6](references/formats/storyboard.md) 手改 `storyboards/ep{NNN}.md`，再由本 skill 重跑 `storyboard-check`；台词认领对照的 `drama-check` 没有运行。
   - 缺 `fiction-visual-prompts`：给出要生成的段号、镜头画面和资产外观，请作者按 [SB §9.7](references/formats/prompts.md) 手写 `prompts/ep{NNN}-video.md`；`prompt-check` 没有运行。
@@ -70,7 +71,7 @@ metadata:
 6. **做代码镜头**（细节见[代码镜头](references/code-rendered-shots.md)）。按这个顺序，前一道没过不进下一道：
    1. 静帧接触表：主体认不认得出、挡没挡住、曝光对不对，外观和 `visual/assets.md` 一致不一致。自己打开图看，再给作者看。
    2. 低清动检：走位、起停、运镜。
-   3. 正式渲染：放后台，同一台机器同时只跑一个 Blender。要让出机器就建 `HOLD` 文件；中断后重跑同一条命令，只补缺的帧。
+   3. 正式渲染：放后台，同一台机器同时只跑一个 Blender。要让出机器就建 `HOLD` 文件；中断后重跑同一条命令，只补缺的帧。已经由 `fiction-colab-render` 渲过的镜不要再在本机跑 `final`，显卡不同，旧帧会被挪走重渲。
    4. 逐帧解码查坏帧，再调色出片。颜色不对只改调色，不重渲。
 
 7. **接生成镜头。** 确认对应段的提示词块已由作者确认；没有提示词就交给 `fiction-visual-prompts`。作者出片后把文件放进 `production/clips/ep{NNN}/`，核对帧率、帧数、画幅。模型给的片段常常比分镜长，按时间表截取；短了就回去重出或改分镜，不用慢放凑。HDR 或广色域的片段先转成 SDR 再用，工程会停下来并给出转换命令。生成工具名和版本、使用条款登记到 `production/sources.md`（[SB §9.11](references/formats/production.md)）。

@@ -23,7 +23,7 @@ metadata:
   - 上游文件修改后，确认应按什么顺序回退重跑受影响的下游产物。
 - **不用本 skill（具体制作请求直接交对应 skill；本 skill 绝不代做兄弟 skill 的活，也不复述其方法）**：
   - 已明确点名制作任务（例如「写第 5 章」「审校这章」「把第 3 章改成短剧」「给第 2 集画分镜」「写生图提示词」「把第 1 集做成片」「发到番茄」）→ 直接交给对应 skill，不经本 skill 绕行。
-  - 各兄弟 skill 归属：`fiction-init`（建书骨架、导入旧稿、更新公开章冻结清单）、`fiction-planner`（网文创意孵化、卖点定位、起草 `publish/blurb.md`、黄金三章、全书与卷级规划）、`fiction-chapter`（单章 `outline.md`、正文起草、结构重写、章后回写与回写扫描）、`fiction-review`（章节与对外文案审校、去 AI 味、获准局部回修、跨章复核）、`fiction-continuity`（跨章与全局 story bible 治理、冲突裁决、伏笔/支线审计、卷末复盘）、`fiction-craft`（场景/对话/氛围/章型技法、题材包、`bible/style-guide.md`）、`fiction-short-drama`（小说改编或原创短剧立项、映射表、分集剧本）、`fiction-storyboard`（拆段切镜、最小视觉资产条目、跨集连戏表）、`fiction-visual-prompts`（补全资产完整外观与锁定词、参考图与帧图/视频提示词、生成前预览确认）、`fiction-video`（逐镜定做法、制作单与素材台账、代码渲染与混合叠层、占位样片、整集合成与质检）、`fiction-story-db`（可选 extras，约 300 章以上长篇派生索引）、`fiction-publish`（实验 extras，平台提交章节与已审简介）。
+  - 各兄弟 skill 归属：`fiction-init`（建书骨架、导入旧稿、更新公开章冻结清单）、`fiction-planner`（网文创意孵化、卖点定位、起草 `publish/blurb.md`、黄金三章、全书与卷级规划）、`fiction-chapter`（单章 `outline.md`、正文起草、结构重写、章后回写与回写扫描）、`fiction-review`（章节与对外文案审校、去 AI 味、获准局部回修、跨章复核）、`fiction-continuity`（跨章与全局 story bible 治理、冲突裁决、伏笔/支线审计、卷末复盘）、`fiction-craft`（场景/对话/氛围/章型技法、题材包、`bible/style-guide.md`）、`fiction-short-drama`（小说改编或原创短剧立项、映射表、分集剧本）、`fiction-storyboard`（拆段切镜、最小视觉资产条目、跨集连戏表）、`fiction-visual-prompts`（补全资产完整外观与锁定词、参考图与帧图/视频提示词、生成前预览确认）、`fiction-video`（逐镜定做法、制作单与素材台账、代码渲染与混合叠层、占位样片、整集合成与质检）、`fiction-colab-render`（可选 extras，本机渲不动时把代码镜头的正式渲染交给 Colab 的 GPU）、`fiction-story-db`（可选 extras，约 300 章以上长篇派生索引）、`fiction-publish`（实验 extras，平台提交章节与已审简介）。
 
 ## 开始前
 
@@ -117,6 +117,7 @@ node <本 skill 目录>/scripts/status.mjs --root <书根> --json
 | `fiction-storyboard` | 缺分镜工具：交付已定稿 `episodes/ep{NNN}.md`、`adaptation-map.md` 与 `visual/`，由作者手建/手修 `visual/assets.md`、`visual/continuity.md` 与 `storyboards/ep{NNN}.md`；前置 `drama-check`、防剧透 `--brief` 与 `storyboard-check` 未运行。 |
 | `fiction-visual-prompts` | 缺提示词工具：交付已定稿 `storyboards/ep{NNN}.md`、`visual/assets.md`、`visual/continuity.md` 与 `episodes/ep{NNN}.md`，由作者补全锁定词并手写 `prompts/assets-image.md`、`prompts/ep{NNN}-image.md` 与 `prompts/ep{NNN}-video.md`；前置 `storyboard-check`、`prompt-check` 与生成前预览清单未运行。 |
 | `fiction-video` | 缺成片工具：交付已定稿 `storyboards/ep{NNN}.md`、`visual/assets.md` 与已有的 `prompts/ep{NNN}-video.md`，由作者用自己的剪辑软件按分镜的镜头时长拼接，外来素材的来源与许可自行登记；`production-check`、时间表导出、占位样片与成片质检未运行。 |
+| `fiction-colab-render` | 缺可选的云端渲染工具：代码镜头照常在本机用 `./make.sh final` 渲，嫌慢时先降采样或缩短镜头；不影响任何必跑检查。 |
 | `fiction-publish` | 缺实验性发布工具：交付作者确认的定稿路径或获准提交的 `publish/blurb.md` 及 `publish/log.csv`，由作者自行登录平台提交记账；`length` 本地参考计数、平台字数核验与日志复算未运行。 |
 | `fiction-story-db` | 缺可选索引工具：继续直接读 `bible/sources.md` 与 Markdown 源文件；可选 SQLite 派生索引未建立（不影响任何必跑检查）。 |
 
