@@ -4,6 +4,7 @@ Back to the [board](README.md). Newest first. Record a row when the user correct
 
 | Date | Source | Lesson or adjustment | Promoted to |
 |---|---|---|---|
+| 2026-12-29 | user: "skill 不用做那么完善的测试吧，关键地方引用官方文档link 就好" | `fiction-colab-render` 这类工程模板不为它在仓库里建故障测试套件；会变的外部行为（平台规定、CLI、Blender 选项）在关键处链接官方文档，用过之后再迭代 | skills/fiction-colab-render/references/lessons.md |
 | 2026-12-28 | director | 示例书座钟镜头在 Colab T4 上每帧 43 秒，比 M4 的 5 秒还慢。原因是 Blender 默认用 CPU 降噪，而 Colab 只有 2 个核；打开 GPU 降噪后 2.5 秒。换机器跑同一套工程，先查哪一步落在 CPU 上，不要先怪显卡 | skills/fiction-colab-render/references/lessons.md |
 | 2026-12-28 | director | 离线替身和真实任务同时跑时，用 `pkill -f 命令名` 模拟中断，把真实任务也中断了。模拟测试要用独立的路径或标记匹配，按进程号停 | — |
 | 2026-12-28 | director | 会花钱的外部命令（申请机器），正常路径真跑一遍远远不够：五轮审核里的阻断项大多是“回执丢了、清单慢了、名字忘了”。写一个能按次数注入故障的假 CLI，成本低，复现快 | — |

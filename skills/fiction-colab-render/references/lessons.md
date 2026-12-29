@@ -2,6 +2,8 @@
 
 都来自真实跑过的两件事：一条 140 秒 Blender 短片的渲染、调色和编码搬上 Colab，以及本 skill 的脚本在示例书两个镜头上的验证（2026-12-28，Apple M4 16 GB 对 Colab T4）。数字只供判断量级，换场景要重新试渲。
 
+Colab 的规定、CLI 的行为、Blender 的选项都会变，这里写的和官方文档不一致时，以官方为准：[Colab FAQ](https://research.google.com/colaboratory/faq.html)、[google-colab-cli](https://github.com/googlecolab/google-colab-cli)（[会话管理](https://github.com/googlecolab/google-colab-cli/blob/main/docs/01_session_management.md)、[更新记录](https://github.com/googlecolab/google-colab-cli/blob/main/CHANGELOG.md)）、[Blender 命令行参数](https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html)、[Cycles GPU 渲染](https://docs.blender.org/manual/en/latest/render/cycles/gpu_rendering.html)。
+
 ## 目录
 
 - [一、什么该搬，什么不该搬](#一什么该搬什么不该搬)
@@ -27,7 +29,7 @@ T4 机器只有 2 个 CPU 核、约 12 GB 内存。它的价值全在 GPU，凡�
 
 “搬过去快多少”常常不是重点。作者的电脑能不能继续干别的活，往往更重要；先问清楚他在意哪一个。
 
-**先看降噪在哪里跑。** Blender 默认用 CPU 降噪，本机核多看不出来，Colab 只有 2 个核就成了瓶颈。示例书座钟镜头同一帧，CPU 降噪 43 秒，打开 `cycles.denoising_use_gpu` 后 2.5 秒。本 skill 的脚本会在 Colab 的副本里自动打开；自己的工程要自己查这一项。试渲比本机还慢时，第一个怀疑它，不要先怪显卡。
+**先看降噪在哪里跑。** Blender 默认用 CPU 降噪，本机核多看不出来，Colab 只有 2 个核就成了瓶颈。示例书座钟镜头同一帧，CPU 降噪 43 秒，打开 `cycles.denoising_use_gpu`（[手册的 Denoise 一节](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/sampling.html)）后 2.5 秒。本 skill 的脚本会在 Colab 的副本里自动打开；自己的工程要自己查这一项。试渲比本机还慢时，第一个怀疑它，不要先怪显卡。
 
 **传输要算进去。** 实测上行约 3–4 MB/s。一个镜头的工程包只有几百 KB 到几十 MB，几秒传完；几十 GB 的 EXR 光上传就要两小时，所以调色要在帧还在 Colab 上时顺手做掉。
 
@@ -38,6 +40,8 @@ T4 机器只有 2 个 CPU 核、约 12 GB 内存。它的价值全在 GPU，凡�
 | T4 | 默认。便宜，最容易申请到；有硬件编码器，但不支持 AV1 |
 | L4 | 更快，常常没有空位：实测连续四次申请都返回 503，T4 一次就成 |
 | A100、H100 | 贵，而且没有视频编码器（NVENC），要用显卡编码时别选 |
+
+哪种卡有几个编码器、支不支持 AV1，查 [NVIDIA 的支持表](https://developer.nvidia.com/video-encode-decode-support-matrix)。Colab 当前提供哪些卡会变，也[不保证有空位](https://research.google.com/colaboratory/faq.html#not-guaranteed)。
 
 503 表示暂时没有空位，不扣费。别在那里反复试，换型号或过一阵再来。
 
@@ -54,8 +58,8 @@ T4 机器只有 2 个 CPU 核、约 12 GB 内存。它的价值全在 GPU，凡�
 ## 四、账号与额度
 
 - 登录由作者本人在浏览器里完成。凭证存在 `~/.config/colab-cli/token.json`，应当只有本人能读：`chmod 600`。不打印、不复制、不提交它。
-- **只用一个账号。** [Colab 的规定](https://research.google.com/colaboratory/faq.html)禁止用多个账号绕过资源或用量限制，付费账号也一样。作者有两个用途不同的账号，可以由他指定用哪个；额度用完自动换号、几个账号并行凑 GPU，都不做。不够用就加购计算单元。
-- 免费额度的限制更严：官方点名会限制不经笔记本界面的用法，会话也可能随时被收回。长渲染建议有计算单元余额再跑。
+- **只用一个账号。** [Colab 的规定](https://research.google.com/colaboratory/faq.html#disallowed-activities)禁止用多个账号绕过资源或用量限制，付费账号也一样。作者有两个用途不同的账号，可以由他指定用哪个；额度用完自动换号、几个账号并行凑 GPU，都不做。不够用就加购计算单元。
+- 免费额度的限制更严：官方点名会限制不经笔记本界面的用法，会话也可能随时被收回（[用量限制](https://research.google.com/colaboratory/faq.html#usage-limits)、[空闲与最长时间](https://research.google.com/colaboratory/faq.html#idle-timeouts)）。长渲染建议有计算单元余额再跑。
 - T4 会话实测每小时约 1.3 计算单元。`colab usage` 看余额和费率，扣费显示会晚几分钟。
 - 会话开着就计费，跟有没有在画无关。
 
@@ -90,7 +94,8 @@ T4 机器只有 2 个 CPU 核、约 12 GB 内存。它的价值全在 GPU，凡�
 | 时间表刚刚被重新导出 | 开工那一下时间表变了，重跑一遍就行 |
 | 正在画，却好几分钟没新消息 | 第一帧要编译着色器，会慢；之后每帧都有一行。超过几分钟就看 `colab log -s fiction-render` |
 | 没能确认会话已关闭 | 运行 `colab sessions`；还在就 `colab stop -s fiction-render` |
-| 多了一台不是本脚本登记的机器；机器还开着，但本机丢了它的会话名 | 从命令行关不掉。到 Colab 网页的“管理会话”里关掉再重跑 |
+| 机器还开着，但本机丢了它的会话名 | 0.7.5 从命令行关不掉，到 Colab 网页的“管理会话”里关掉再重跑。[官方文档](https://github.com/googlecolab/google-colab-cli/blob/main/docs/01_session_management.md)写明新版可以按机器编号关：`colab stop -s <编号>`，本 skill 没试过 |
+| 多了一台不是本脚本登记的机器 | 可能是刚申请到、但 CLI 没记下名字的那台，也可能是作者在申请期间（包括没空位、反复重试的那几分钟）自己开了笔记本，脚本分不清。到“管理会话”里看：不是自己开的就关掉；是自己的，用完关掉再重跑。开工前就开着、或开始渲染以后才开的笔记本，都不受影响 |
 | 渲染目录被别的渲染换过了 | 本机同时跑了 `./make.sh final`。两份帧都在，留下要用的那份再重跑 |
 | 另一个 colab_render.py 正在跑 | 它们共用一个会话名，一次只能跑一个。多个镜头写在同一条命令里 |
 

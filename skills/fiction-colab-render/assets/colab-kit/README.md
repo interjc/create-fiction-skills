@@ -7,7 +7,7 @@
 | 依赖 | 实测版本 | 说明 |
 |---|---|---|
 | Python | 3.14.7（至少 3.12） | 只用标准库；要 macOS 或 Linux，Windows 没有 `fcntl`，跑不了 |
-| google-colab-cli | 0.7.5 | `uv tool install google-colab-cli`，装之前先问作者；第一次用由作者本人登录 |
+| [google-colab-cli](https://github.com/googlecolab/google-colab-cli) | 0.7.5 | `uv tool install google-colab-cli`，装之前先问作者；第一次用由作者本人登录 |
 | Google 账号 | 有计算单元余额 | 免费额度没有测过 |
 | shot-kit | 有 `render.py`、`make.sh`、`timeline.json` | 先在本机跑过 `./make.sh timeline` |
 

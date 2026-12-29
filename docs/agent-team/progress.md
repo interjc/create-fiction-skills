@@ -5,6 +5,7 @@ Back to the [board](README.md). Dates are absolute (YYYY-MM-DD). Acceptance numb
 ## Status snapshot
 
 <!-- newest first: one entry per recently accepted, committed or in-flight task -->
+- 2026-12-29: `fiction-colab-render` 的经验文档在关键处补上官方文档链接，报错表写清“多了一台机器”的两种来由。脚本没有改。
 - 2026-12-28: T15 完成：extras 插件新增 `fiction-colab-render`（D-14），共 14 个 skill。新 skill 的任务评测与触发评测已写好，还没真跑。
 - 2026-11-23: drama-skills 第二轮全部完成：T10 审校分层 / 对抗戏破局 / 套路重复；T11 Fable 咨询 → D-11；T12 开场类型、`集末状态` 可选列与 `map-handoff`、`voiceover-open` null 门控，示例书 ep001 去掉集末前史 OS 改为值班卡动作并同步分镜与提示词；T13 README 致谢。validate 0、skill 测试 149、shared 测试 126、12× quick_validate、示例书四个检查器 0 block。
 - 2026-11-23: 作者同意借鉴 drama-skills 第二轮（plan §10，606f824）。T10（审校分层 / 对抗戏破局 / 套路重复）派内部 L2 起草；T11（按题材开场、集末状态列）咨询 Fable 5.2。外部通道在云端会话不可用，全部内部。
@@ -46,6 +47,7 @@ Back to the [board](README.md). Dates are absolute (YYYY-MM-DD). Acceptance numb
 ## Next-up queue
 
 1. 作者 / 后续：用 skill-creator 真跑评测，按结果调 description 与 SKILL.md
+2. `fiction-colab-render` 第一次实际用过之后迭代：连续几小时的渲染、免费额度、T4 以外的 GPU 都没有数据；CLI 升到能按编号关会话的版本后，脚本可以自己关掉丢了名字的机器
 
 ## Channel quota
 
